@@ -1,0 +1,66 @@
+# Operating System Files
+.DS_Store
+Thumbs.db
+
+# Environment and Secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Node & Frontend
+node_modules/
+dist/
+build/
+.next/
+out/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+/lib/
+backend/lib/
+/lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# IDE & Editor Files
+.vscode/
+.idea/
+.claude/
+*.swp
+*.swo
+
+# Testing & Coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Scratch & logs
+*.log
+scratch/
+*.db
+checkpoint*.md
+temp_checkpt*.md
+test.html
+

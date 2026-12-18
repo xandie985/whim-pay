@@ -7,22 +7,21 @@
 <meta name="description" content="WhimPay is a shopping agent that finds products, negotiates and pays through PayPal, with a deterministic firewall in front of every payment and a tamper-evident ledger behind it.">
 <meta property="og:title" content="WhimPay: agents buying at our whim">
 <meta property="og:description" content="Your shopping agent gets a budget. You keep the final say.">
-<meta property="og:image" content="assets/mission-control.jpg">
+<meta property="og:image" content="assets/mission-control.webp">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&family=Silkscreen&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
-  --bg:light-dark(#fbf7ef,#14110d);--alt:light-dark(#f3ecdf,#1c1813);--ink:light-dark(#17130e,#f3ede3);--mute:light-dark(#5b5246,#b3a998);
-  --line:light-dark(#e3d9c8,#332c23);--card:light-dark(#fffdf8,#1a1611);
-  --o:#ff7000;--o2:light-dark(#d95500,#ff8a2b);--y:#ffd800;--r:#e10500}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+  --bg:#ffffff;--alt:#f7f6f3;--ink:#141210;--mute:#57534d;
+  --line:#e7e4de;--card:#ffffff;
+  --o:#ff7000;--o2:#d95500;--y:#ffd800;--r:#e10500}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-img{max-width:100%;display:block}
+img{max-width:100%;height:auto;display:block}
 a{color:var(--o2)}
 h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0;letter-spacing:-.02em}
 h2{font-size:clamp(30px,4vw,48px)}
@@ -60,8 +59,7 @@ a:focus-visible,.btn:focus-visible{outline:3px solid var(--o);outline-offset:2px
 .earlier{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);color:var(--mute);font-size:15px;max-width:56ch}
 .earlier a{font-weight:600}
 .scene{border-radius:4px;overflow:hidden;--k:#1d1a16}
-#gate-scene{--k:light-dark(#1d1a16,#efe7da)}
-footer .scene{--k:#efe7da;overflow:visible}
+footer .scene{overflow:visible}
 
 /* figures */
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:1px solid var(--line)}
@@ -131,11 +129,12 @@ td:nth-child(2){white-space:nowrap}
 /* pixel strip + footer */
 .strip{height:24px;background:
  linear-gradient(90deg,var(--y) 0 25%,#ffaf00 25% 50%,var(--o) 50% 75%,var(--r) 75%);}
-footer{background:#17130e;color:#cfc6b8}
+footer{background:var(--bg);color:var(--mute);padding-top:0}
 footer .wrap{display:grid;gap:24px}
 footer .row{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
-footer a{color:#fff}
-footer .brand{color:#fff}
+footer a{color:var(--ink)}
+footer .brand{color:var(--ink)}
+#foot-scene{margin-inline:calc(-1*max(5vw,16px));margin-bottom:28px}
 
 /* walking */
 @keyframes walk{from{transform:translateX(calc(-40px - var(--x)))}to{transform:translateX(calc(var(--w) + 10px - var(--x)))}}
@@ -193,7 +192,7 @@ footer .brand{color:#fff}
 
 <section class="band">
   <div class="wrap">
-    <div class="frame"><img src="assets/mission-control.jpg" width="1280" height="800" loading="lazy" alt="Mission Control: the mandate form on the left and a finished ten-stage run showing evaluated spend, firewall routes and a verified ledger chain."></div>
+    <div class="frame"><img src="assets/mission-control.webp" width="2880" height="1800" loading="lazy" alt="Mission Control: the mandate form on the left and a finished ten-stage run showing evaluated spend, firewall routes and a verified ledger chain."></div>
     <p class="cap">Mission Control after a full run. Screens throughout are from the earlier PactGuard AI build.</p>
   </div>
 </section>
@@ -232,7 +231,7 @@ footer .brand{color:#fff}
     </div>
     <div>
       <div class="scene" id="gate-scene" role="img" aria-label="A pixel robot in a top hat and monocle is stopped with its cart at a barrier marked BLOCKED."></div>
-      <div class="frame" style="margin-top:20px"><img src="assets/firewall.jpg" width="1280" height="800" loading="lazy" alt="Two purchases: a webcam order paid automatically with all four checks passing, and a monitor order waiting for approval with Approve and Reject buttons."></div>
+      <div class="frame" style="margin-top:20px"><img src="assets/firewall.webp" width="2880" height="1800" loading="lazy" alt="A microphone purchase held for approval because its return terms are hidden, with each of the four checks listed, above a negotiation table where one seller was dropped by the schema gate."></div>
     </div>
   </div>
 </section>
@@ -240,7 +239,7 @@ footer .brand{color:#fff}
 <section class="band alt">
   <div class="wrap split rev">
     <div>
-      <div class="frame"><img src="assets/command-center.jpg" width="1280" height="800" loading="lazy" alt="Command Center: captured spend, savings against retail, firewall routes by week, dispute outcomes and supplier trust, above a grid of transactions."></div>
+      <div class="frame"><img src="assets/command-center.webp" width="2880" height="1800" loading="lazy" alt="Command Center: captured spend, savings against retail, firewall routes by week, dispute outcomes and supplier trust, above a grid of transactions."></div>
       <p class="cap">The Command Center, an AG Studio report over the ledger.</p>
     </div>
     <div>
@@ -330,7 +329,7 @@ footer .brand{color:#fff}
 <div class="strip" aria-hidden="true"></div>
 <footer class="band">
   <div class="wrap">
-    <div class="scene" id="foot-scene" role="img" aria-label="A pixel robot pushes a cart with a tiny robot riding inside it."></div>
+    <div class="scene" id="foot-scene" role="img" aria-label="Pixel robots push shopping carts past a pixel city skyline; one cart carries a tiny robot."></div>
     <div class="row">
       <a class="brand" href="#top"><img src="assets/favicon.svg" alt="">WhimPay</a>
       <p>Agents buying at our whim. Apache-2.0.</p>
@@ -401,8 +400,24 @@ const walker=(kind,x,y,d,dl,W)=>`<g transform="translate(${x} ${y})"><g class="w
 }
 /* footer: robot with a rider in the cart */
 {
-  const W=240,H=22;
-  let b=walker('rider',20,4,22,-4,W)+walker('shades',150,4,22,-15,W);
+  const W=240,H=46,G=44;
+  let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  let b='';
+  for(const [x,y,w] of [[196,6,6],[194,8,10],[193,10,12],[193,12,12],[194,14,10],[196,16,6]])b+=`<rect x="${x}" y="${y}" width="${w}" height="2" fill="#ffd8a8"/>`;
+  const layer=(fill,minH,maxH,minW,maxW,win)=>{
+    for(let x=-4;x<W;){
+      const w=minW+Math.floor(rnd()*(maxW-minW)),h=minH+Math.floor(rnd()*(maxH-minH));
+      b+=`<rect x="${x}" y="${G-h}" width="${w}" height="${h}" fill="${fill}"/>`;
+      if(h>maxH-6)b+=`<rect x="${x+Math.floor(w/2)}" y="${G-h-3}" width="1" height="3" fill="${fill}"/>`;
+      if(win)for(let wy=G-h+2;wy<G-3;wy+=3)for(let wx=x+2;wx<x+w-1;wx+=3){const r=rnd();if(r<.3)b+=`<rect x="${wx}" y="${wy}" width="1" height="1" fill="${r<.1?'#ff7000':'#ffc21a'}"/>`;else b+=`<rect x="${wx}" y="${wy}" width="1" height="1" fill="#f4f1ec"/>`}
+      x+=w+(rnd()<.3?1:0);
+    }
+  };
+  layer('#f1eee8',18,38,8,16,false);
+  layer('#ddd7cc',8,26,9,18,true);
+  b+=`<rect x="0" y="${G}" width="${W}" height="2" fill="#141210"/>`;
+  for(let x=0;x<W;x+=6)b+=`<rect x="${x}" y="${G}" width="3" height="1" fill="#ffd800"/>`;
+  b+=walker('rider',20,G-15,22,-4,W)+walker('shades',140,G-15,22,-15,W)+walker('eighties',200,G-15,26,-9,W);
   document.getElementById('foot-scene').innerHTML=svg(W,H,b);
 }
 /* logos: Simple Icons via mask so they follow the text colour */

@@ -1,9 +1,11 @@
 """Channel3 product discovery.
 
 Live: `POST /v1/search` with `x-api-key`; products carry `offers[]` (merchant `domain`,
-`price.price`, `url`), `brands[]` and images. Channel3 does not expose return windows,
-so `RETURN_POLICY_DAYS` supplies them for the merchants the demo queries return.
-A merchant that isn't in the table (or is listed as None) keeps `return_days=None`:
+`price.price`, `url`, and optionally `dimensions` and `return_policy`), `brands[]`, images,
+`structured_attributes` and `key_features`. Specs become `attributes` (see channel3_specs.py).
+An offer's own stated return window is used when present; otherwise `RETURN_POLICY_DAYS`
+supplies one for the merchants the demo queries return.
+A merchant with neither (or listed as None in the table) keeps `return_days=None`:
 the firewall's reversibility factor then fails and the purchase goes to a human.
 That is the arXiv:2610.17378 "agent cannot decide on hidden terms" escalation.
 """
@@ -14,6 +16,7 @@ from typing import Protocol
 import httpx
 
 from ..domain.models import ProductCandidate
+from . import channel3_specs
 
 
 class ProductSource(Protocol):
@@ -78,7 +81,7 @@ class LiveChannel3:
         self._http = httpx.Client(base_url=base_url, timeout=15, headers={"x-api-key": api_key})
 
     def search(self, query, category, limit=10):
-        r = self._http.post("/v1/search", json={"query": query, "limit": limit})
+        r = self._http.post("/v1/search", json={"query": query, "limit": min(max(limit, 1), 30)})  # the API caps limit at 30
         r.raise_for_status()
         found = (self._to_candidate(p, category) for p in r.json().get("products", []))
         return [c for c in found if c is not None]
@@ -106,10 +109,11 @@ class LiveChannel3:
             category=category,
             price=price,
             currency=price_obj.get("currency") or "USD",
-            return_days=return_days_for(merchant),
+            return_days=(stated if (stated := channel3_specs.return_days_from_offer(offer)) is not None else return_days_for(merchant)),
             url=offer.get("url", ""),
             image_url=p.get("image_url") or (images[0] or {}).get("url", ""),
             source="channel3",
+            attributes=channel3_specs.attributes(p, offer),
         )
 
 

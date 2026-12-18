@@ -126,8 +126,12 @@ On E1, a `whimpay` row runs that real code: **8/8 dev, 7/7 held-out, no wrong bu
 questions a run** (the reference `ask+verify+all-pages` policy asks 7.3). The simulated approver rejects anything
 whose fit factor failed, which is the optimistic case: a real approver may wave a gap through.
 
-**Still open.** Live Channel3 listings carry no mapped specs yet, so live runs mostly ask nothing. Mapping
-Channel3's product fields into `attributes` is the next step, then a question budget (E3's m-vs-k sweep) and a
+**Update (2026-12-18).** Live Channel3 listings now map `structured_attributes`, offer weight, positive facts
+from `key_features`, and the offer's stated return window (`integrations/channel3_specs.py`), with live questions
+capped at 8 by coverage. It's built to the documented schema; **it hasn't been checked against real responses yet**,
+so measure how many live listings carry specs before claiming anything.
+
+**Still open.** Check the mapping against recorded live responses, then a question budget (E3's m-vs-k sweep) and a
 second held-out set written by someone else.
 
 ## E3. An elicitation step, solicit-then-suggest — `done` with E2 (see above)

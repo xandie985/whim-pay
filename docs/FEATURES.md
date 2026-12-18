@@ -36,7 +36,8 @@ Everything WhimPay does, by area, with where it lives and what it guarantees. Th
   - The requirements, each check and its outcome are sealed in the ledger (`requirements`, or `no_fit` for a decline) before the firewall decides.
   - A need sent without `requirements` is never asked about, and runs exactly as before.
 
-- Live product search on **Channel3** gives a retail baseline and candidate sellers. Channel3 does not return return policies, so a labelled retailer table supplies them.
+- Live product search on **Channel3** gives a retail baseline and candidate sellers. When an offer states its return window (`return_policy`), that's used; a policy that takes no returns counts as 0 days. Otherwise a labelled retailer table supplies one.
+- **Live specs** (`integrations/channel3_specs.py`) become listing attributes, so live runs get questions too: each `structured_attributes` entry ("27 in" becomes `screen_size_in = 27`, "Yes" becomes `true`, several values stay a list), the offer's weight in kg, and a few positive facts read from the title and `key_features` (resolution, autofocus, privacy shutter, USB-C wattage, screen size). Text never adds a "no". A listing that offers several values fits if one matches. Live questions are capped at the 8 specs the most listings describe.
 - **Negotiation** is a buyer against four simulated sellers over exactly three bounded turns (quote, counter, final). Every seller message must pass a strict schema gate (`extra="forbid"`) or that seller is dropped (one of the four sends malformed offers on purpose). A reservation book allows exactly one commitment; the runners-up are cancelled. The negotiation table shows each seller's offers by turn, the buyer's counters, and the winner.
 
 ## Settlement and idempotency (stage 4)

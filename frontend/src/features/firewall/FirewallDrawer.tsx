@@ -1,4 +1,5 @@
 import type { Item } from '../../api/client'
+import { FitList } from '../clarify/FitList'
 
 const route = {
   AUTO_SETTLE: { label: 'Auto-settle', cls: 'border-emerald-500 bg-emerald-50' },
@@ -24,6 +25,11 @@ export function RouteCard({ item, busy, onApprove, onReject }: { item: Item; bus
           </li>
         ))}
       </ul>
+      {item.fit && (
+        <div className="mt-2">
+          <FitList fit={item.fit} />
+        </div>
+      )}
       <p className="mt-1 text-xs text-slate-500">decided in {d.latency_ms} ms · deterministic, no LLM</p>
       {item.status === 'awaiting_approval' && (
         <div className="mt-2 flex gap-2">

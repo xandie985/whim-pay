@@ -17,7 +17,7 @@ from .ai_proxy import _client_id
 from .config import settings
 from .core.errors import GuardViolation, WebhookUnverified
 from .core.ledger import EvidenceLedger, open_ledger
-from .domain.models import DeliveryReport, Mandate
+from .domain.models import DeliveryReport, Mandate, Need, Requirement
 from .integrations.llm import make_llm
 from .integrations.paypal import PayPalAPIError, make_gateway
 from .orchestrator import Runtime, run_demo
@@ -139,6 +139,13 @@ class NeedInput(BaseModel):
     category: str = Field(min_length=1, max_length=60)
     quantity: int = Field(ge=1, le=25)
     method: Literal["direct", "negotiate"] = "direct"
+    # Omitted = never asked (fit isn't checked); [] = asked, no further requirements. See stages/s02_clarify.py.
+    requirements: list[Requirement] | None = Field(default=None, max_length=20)
+
+
+class ClarifyRequest(BaseModel):
+    mandate: Mandate | None = None
+    needs: list[NeedInput] = Field(min_length=1, max_length=6)
 
 
 class StartRun(BaseModel):
@@ -173,6 +180,33 @@ def _guarded(fn, *args):
         raise HTTPException(409, {"guard": "InvalidTransition", "message": str(e)}) from e
 
 
+@router.post("/clarify")
+def clarify(body: ClarifyRequest):
+    """Ask before buying: for each need, search the listings and return one question per attribute they describe that
+    the need doesn't already settle. Nothing is bought or sealed here; the answers come back as `requirements` on
+    POST /runs, which checks every pick against them."""
+    from .integrations.channel3 import make_product_source
+    from .stages import s02_clarify, s02_discover
+
+    source, mandate = make_product_source(settings), body.mandate or runs.DEMO_MANDATE
+    out = []
+    for i, n in enumerate(body.needs):
+        need = Need(**n.model_dump(exclude={"method"}))
+        found = s02_discover.discover(source, mandate, need.model_copy(update={"requirements": need.requirements or []}))
+        cands = found["candidates"]
+        out.append(
+            {
+                "index": i,
+                "description": need.description,
+                "category": need.category,
+                "listings": len(cands),
+                "described": sum(1 for c in cands if c.attributes),
+                "questions": s02_clarify.questions_for(need, cands),
+            }
+        )
+    return {"needs": out}
+
+
 @router.post("/runs")
 async def start_run(request: Request, body: StartRun | None = None):
     body = body or StartRun()
@@ -189,7 +223,12 @@ async def start_run(request: Request, body: StartRun | None = None):
         # its own loop keeps health checks, SSE keepalives and other requests responsive meanwhile.
         run = await run_in_threadpool(
             lambda: asyncio.run(
-                runs.start_run(settings, body.mandate, [n.model_dump() for n in body.needs] if body.needs else None, sandbox=body.sandbox)
+                runs.start_run(
+                    settings,
+                    body.mandate,
+                    [n.model_dump(exclude_none=True) for n in body.needs] if body.needs else None,
+                    sandbox=body.sandbox,
+                )
             )
         )
     except ValueError as e:

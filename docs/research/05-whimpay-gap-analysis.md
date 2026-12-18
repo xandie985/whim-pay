@@ -34,7 +34,15 @@ wrong-purchase category, and none of the four factors would catch it.
 gets a lucky fit in 4. The firewall blocks none of the 9 wrong buys: 3 auto-settle and 6 are approved by a human
 who sees only the cart. See `backend/eval/RESULTS.md` and [06 › E1](06-experiment-backlog.md).
 
+**Addressed (2026-12-18), on the replay catalogue.** `s02_clarify` asks, checks every pick against the answers and
+treats a missing value as unconfirmed; a `fit` factor escalates gaps to a person. The same 15 episodes now pass 15 of
+15. Live listings still lack mapped specs, so this is closed for replay, not yet for live search. See
+[06 › E2](06-experiment-backlog.md).
+
 ### G2. The ledger doesn't record what was established
+
+**Addressed (2026-12-18).** A `requirements` ledger entry records each requirement, who stated it, and its check
+against the listing, sealed before the firewall decides. `build_evidence` doesn't cite it yet.
 
 Even with requirements added, the evidence chain needs a record saying, for each requirement, whether it was
 **stated** by the principal, **elicited** by a question, **verified** from a listing field, or **assumed**. That

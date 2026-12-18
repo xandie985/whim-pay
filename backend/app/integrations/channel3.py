@@ -46,21 +46,29 @@ def return_days_for(merchant: str) -> int | None:
     return RETURN_POLICY_DAYS.get(normalize_domain(merchant))
 
 
+# Attribute values are what each listing says. A value a listing leaves out is absent, not false: the 4K webcam doesn't
+# say whether it has a privacy shutter, and the refurbished monitor doesn't give its USB-C charging power.
 REPLAY_CATALOG = [
-    ("c3-mon-1", "27in 4K USB-C Monitor", "Northwind Displays", "monitors", "389.00", 30),
-    ("c3-mon-2", "27in 4K IPS Monitor", "Contoso Retail", "monitors", "412.00", 30),
-    ("c3-mon-3", "27in 4K Monitor (refurb)", "Fabrikam Outlet", "monitors", "301.00", None),
-    ("c3-cam-1", "1080p Webcam with Privacy Shutter", "Contoso Retail", "webcams", "59.00", 30),
-    ("c3-cam-2", "4K Streaming Webcam", "Northwind Displays", "webcams", "129.00", 14),
-    ("c3-mic-1", "USB Condenser Microphone", "Contoso Retail", "microphones", "89.00", None),  # terms hidden on purpose
-]
+    ("c3-mon-1", "27in 4K USB-C Monitor", "Northwind Displays", "monitors", "389.00", 30,
+     {"size_in": 27, "resolution": "4K", "usb_c_pd_w": 90, "height_adjust": True}),
+    ("c3-mon-2", "27in 4K IPS Monitor", "Contoso Retail", "monitors", "412.00", 30,
+     {"size_in": 27, "resolution": "4K", "usb_c_pd_w": 0, "height_adjust": True}),
+    ("c3-mon-3", "27in 4K Monitor (refurb)", "Fabrikam Outlet", "monitors", "301.00", None,
+     {"size_in": 27, "resolution": "4K", "height_adjust": False}),
+    ("c3-cam-1", "1080p Webcam with Privacy Shutter", "Contoso Retail", "webcams", "59.00", 30,
+     {"resolution": "1080p", "privacy_shutter": True, "autofocus": False, "mac_compatible": True}),
+    ("c3-cam-2", "4K Streaming Webcam", "Northwind Displays", "webcams", "129.00", 14,
+     {"resolution": "4K", "autofocus": True, "mac_compatible": True}),
+    ("c3-mic-1", "USB Condenser Microphone", "Contoso Retail", "microphones", "89.00", None,  # terms hidden on purpose
+     {"connection": "USB", "polar_pattern": "cardioid"}),
+]  # fmt: skip
 
 
 class ReplayChannel3:
     def search(self, query, category, limit=10):
         return [
-            ProductCandidate(product_id=p, title=t, merchant=m, category=c, price=Decimal(pr), return_days=r, source="replay")
-            for p, t, m, c, pr, r in REPLAY_CATALOG
+            ProductCandidate(product_id=p, title=t, merchant=m, category=c, price=Decimal(pr), return_days=r, source="replay", attributes=a)
+            for p, t, m, c, pr, r, a in REPLAY_CATALOG
             if c == category
         ][:limit]
 

@@ -54,6 +54,8 @@ export type Item = {
   seal: Seal | null
   purchase_unit: PurchaseUnit | null
   order_status: string | null
+  fit?: FitCheckT[] | null
+  fit_status?: 'unchecked' | 'confirmed' | 'unconfirmed'
 }
 export type RunSnapshot = {
   run_id: string
@@ -64,6 +66,7 @@ export type RunSnapshot = {
   budget: string
   spent: string
   ledger_entries: number
+  declined?: { description: string; category: string; reason: string }[]
 }
 export type Candidate = {
   product_id: string
@@ -178,7 +181,21 @@ export type Reconciliation = { source: 'live' | 'replay'; asOf: string; rows: Re
 export type PostPurchaseStep = { stage: string; outcome: string; title: string; detail: string }
 export type PostPurchaseResult = { lineage_id: string; scripted_inputs: boolean; steps: PostPurchaseStep[] }
 export type RunEvent = { seq: number; stage: string; event: string; [k: string]: unknown }
-export type NeedInput = { description: string; category: string; quantity: number; method: 'direct' | 'negotiate' }
+export type ReqValue = boolean | number | string | string[]
+export type RequirementT = { attr: string; op: 'eq' | 'ge' | 'le' | 'in'; value: ReqValue; source?: 'stated' | 'principal' | 'team'; note?: string }
+export type FitCheckT = { attr: string; op: string; value: ReqValue; status: 'met' | 'unmet' | 'unknown'; listed: unknown }
+export type Question = {
+  attr: string
+  label: string
+  kind: 'bool' | 'number' | 'choice'
+  op: 'eq' | 'ge' | 'le'
+  options: (boolean | number | string)[]
+  listings: number
+  described_by: number
+}
+export type ClarifyResult = { needs: { index: number; description: string; category: string; listings: number; described: number; questions: Question[] }[] }
+// requirements omitted = never asked (fit isn't checked); [] = asked, nothing further needed
+export type NeedInput = { description: string; category: string; quantity: number; method: 'direct' | 'negotiate'; requirements?: RequirementT[] }
 export type MandateInput = {
   principal: string
   purpose: string
@@ -293,6 +310,7 @@ export const api = {
       ...(sandbox ? { sandbox: true } : {}),
       ...(needs ? { needs } : {}),
     }),
+  clarify: (needs: NeedInput[], mandate?: MandateInput) => call<ClarifyResult>('POST', '/clarify', { needs, ...(mandate ? { mandate } : {}) }),
   getRun: (id: string) => call<RunSnapshot>('GET', base(id)),
   approve: (id: string, lid: string) => call<RunSnapshot>('POST', `${base(id)}/decisions/${lid}/approve`, {}),
   reject: (id: string, lid: string) => call<RunSnapshot>('POST', `${base(id)}/decisions/${lid}/reject`, {}),

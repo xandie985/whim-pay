@@ -99,7 +99,8 @@ frontend/src/
 
 | Area | Endpoints |
 |---|---|
-| Runs | `POST /api/runs` (optional `mandate`, `needs`, `sandbox`), `GET /api/runs/{id}`, `/events` (SSE), `/ledger`, `/calibration` |
+| Ask before buying | `POST /api/clarify` (`needs`, optional `mandate`): the questions for each need. Nothing is bought or sealed |
+| Runs | `POST /api/runs` (optional `mandate`, `needs` with optional `requirements`, `sandbox`), `GET /api/runs/{id}`, `/events` (SSE), `/ledger`, `/calibration` |
 | Decisions and orders | `POST /api/runs/{id}/decisions/{lineage}/approve`, `/reject`; `/orders/{lineage}/prepare`, `/capture`, `/retry` |
 | Post-purchase | `POST /api/runs/{id}/post-purchase/{lineage}` (stages 5 to 7 with scripted inputs) |
 | Firewall demo | `POST /api/runs/{id}/attack`, `POST /api/demo/run` (the whole loop in about a second) |

@@ -2,7 +2,7 @@
 into one of these before it can move the loop forward (schema gate)."""
 
 from decimal import Decimal
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -32,11 +32,40 @@ class Mandate(BaseModel):
         return sha256_hex(self.model_dump(mode="json"))
 
 
+Value = bool | int | float | str | list[str]
+
+
+class Requirement(BaseModel):
+    """One thing the buyer needs from the product, established before buying (Stage 2, clarify).
+
+    `source` says how it was established: in the request itself, or by asking the principal or the team they defer to."""
+
+    model_config = ConfigDict(frozen=True)
+
+    attr: str = Field(min_length=1, max_length=60)
+    op: Literal["eq", "ge", "le", "in"] = "eq"
+    value: Value
+    source: Literal["stated", "principal", "team"] = "principal"
+    note: str = Field(default="", max_length=200)
+
+
+class FitCheck(BaseModel):
+    """A requirement checked against a listing. `unknown` means the listing leaves the value out: that is not evidence."""
+
+    attr: str
+    op: str
+    value: Value
+    status: Literal["met", "unmet", "unknown"]
+    listed: Any = None
+
+
 class Need(BaseModel):
     description: str
     category: str
     quantity: int = Field(ge=1)
     max_unit_price: Decimal | None = None
+    # None = never asked (the old behaviour, fit isn't checked); [] = asked, and the buyer had no further requirements.
+    requirements: list[Requirement] | None = None
 
 
 class ProductCandidate(BaseModel):
@@ -50,6 +79,7 @@ class ProductCandidate(BaseModel):
     url: str = ""
     image_url: str = ""
     source: str = "replay"
+    attributes: dict[str, Any] = {}  # what the listing says about the product; a value it leaves out is simply absent
 
 
 class Offer(BaseModel):
@@ -83,6 +113,7 @@ class Proposal(BaseModel):
     baseline_unit_price: Decimal | None = None
     untrusted_text: list[str] = []
     payee: str | None = None
+    fit: list[FitCheck] | None = None  # None = requirements were never established, so the fit factor is not evaluated
 
     @property
     def total(self) -> Decimal:

@@ -3,6 +3,7 @@ import { api, type DemoRunResult, type MandateInput } from './api/client'
 import { useRunSession } from './api/useRunSession'
 import { AttackButton } from './features/attack/Actions'
 import { DealCard } from './features/deal/DealCard'
+import { FitList } from './features/clarify/FitList'
 import { DisputeDesk } from './features/dispute/DisputeDesk'
 import { LedgerPanel } from './features/ledger/LedgerPanel'
 import { MarketPanel } from './features/market/MarketPanel'
@@ -388,6 +389,19 @@ export default function App() {
                   Needs your decision
                 </div>
 
+                {(run?.declined?.length ?? 0) > 0 && (
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+                    <b className="text-slate-900">Not bought: nothing on offer fits what you asked for.</b>
+                    <ul className="mt-1 space-y-0.5">
+                      {run!.declined!.map((d) => (
+                        <li key={d.description}>
+                          {d.description} · <span className="text-slate-500">{d.reason}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
                 {heldItems.length > 0 ? (
                   <div className="space-y-3">
                     {heldItems.map((item) => (
@@ -404,6 +418,11 @@ export default function App() {
                             <p className="mt-0.5 text-xs text-slate-600">
                               {item.decision?.reasons?.[0] || 'Human approval required: price exceeds auto-settlement threshold.'}
                             </p>
+                            {item.fit && item.fit.length > 0 && (
+                              <div className="mt-1.5">
+                                <FitList fit={item.fit} compact />
+                              </div>
+                            )}
                           </div>
                         </div>
                         <div className="grid shrink-0 justify-items-end gap-2 text-right">

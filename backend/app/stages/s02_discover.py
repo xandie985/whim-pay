@@ -9,7 +9,11 @@ from ..integrations.channel3 import ProductSource
 
 
 def discover(source: ProductSource, mandate: Mandate, need: Need) -> dict:
-    candidates: list[ProductCandidate] = source.search(need.description, need.category)
+    # Once requirements are established, read past the first page: the only fit is often further down (Visa's
+    # "unexamined offer"). A live listing without structured attributes leaves every requirement unknown, so it can
+    # never be confirmed as a fit and always goes to a person.
+    limit = 30 if need.requirements is not None else 10
+    candidates: list[ProductCandidate] = source.search(need.description, need.category, limit)
     if not candidates:
         return {"candidates": [], "baseline_unit_price": None, "hidden_terms": []}
     baseline = Decimal(str(median(c.price for c in candidates)))

@@ -90,7 +90,7 @@ Every proposed purchase goes through the real `s03_govern.evaluate`. Four tests 
 - **E3** should add a question budget and score passes per question.
 - Before claiming anything externally, get **someone else to write a second held-out set**.
 
-## E2. A deterministic fitness factor in the firewall — `proposed`
+## E2. A deterministic fitness factor in the firewall — `done` (2026-12-18), with E3
 
 **Hypothesis.** A fifth, deterministic **fitness** factor removes most wrong buys (Visa failure patterns 1, 2 and
 5) without an LLM in the decision path. It checks every requirement against listing evidence, and treats a missing
@@ -110,7 +110,27 @@ must not just push everything to a human. Latency must stay sub-millisecond.
 **Touches.** `domain/models.py`, `stages/s03_govern.py`, `eval/firewall_cases.py` (new cases), tests in
 `tests/test_ledger_and_firewall.py`.
 
-## E3. An elicitation step, solicit-then-suggest — `proposed`
+### Result (2026-12-18), E2 and E3 together
+
+Built as one Stage 2 step, `stages/s02_clarify.py`, plus a soft `fit` factor in `s03_govern`. It differs from the
+plan in three ways:
+- **Questions come from the listings, not a per-category template.** One question per attribute the search results
+  describe that the need doesn't already settle. That needs no template upkeep and never asks about a spec no
+  listing could confirm.
+- **An unmet requirement doesn't reach the firewall.** Selection skips any listing that contradicts a requirement and
+  declines the need if none is left; the fit factor therefore sees only met or unknown, and escalates unknowns.
+- **Provenance is `stated`, `principal` or `team`** (who answered), sealed in a `requirements` ledger entry before
+  the decision. `verified` lives on each check (`met` against the listed value).
+
+On E1, a `whimpay` row runs that real code: **8/8 dev, 7/7 held-out, no wrong buys, no wrong declines, 5.8
+questions a run** (the reference `ask+verify+all-pages` policy asks 7.3). The simulated approver rejects anything
+whose fit factor failed, which is the optimistic case: a real approver may wave a gap through.
+
+**Still open.** Live Channel3 listings carry no mapped specs yet, so live runs mostly ask nothing. Mapping
+Channel3's product fields into `attributes` is the next step, then a question budget (E3's m-vs-k sweep) and a
+second held-out set written by someone else.
+
+## E3. An elicitation step, solicit-then-suggest — `done` with E2 (see above)
 
 **Hypothesis.** A short structured elicitation step before discovery raises the share of requirements uncovered
 more than widening the candidate set does, because loss falls ~1/m with questions vs ~k^(−2/d) with assortment

@@ -17,17 +17,24 @@ Everything WhimPay does, by area, with where it lives and what it guarantees. Th
 ## Mandate and firewall (stages 1 and 3)
 
 - A mandate is hashed into the **root of a lineage ID**, and every later call and ledger row carries it. Mandates are versioned and linked by their parent's digest.
-- The **four-factor firewall** (`s03_govern`) runs in front of every money movement, orders and payouts alike, in well under a millisecond with no LLM in the path:
+- The **firewall** (`s03_govern`) runs in front of every money movement, orders and payouts alike, in well under a millisecond with no LLM in the path:
   - **Warrant** (hard): not an injection, vendor on the allowlist, category allowed, and a payout is never issued by an agent tool call.
   - **Reversibility** (soft): return terms known and at least the mandate's minimum. Hidden terms route to a human.
   - **Price** (soft): within the mandate's maximum premium over the discovery baseline.
   - **Budget** (hard): the total fits the budget (captured spend plus sealed-but-uncaptured orders) and the per-transaction cap.
+  - **Fit** (soft, only when requirements were asked for): the listing confirms every requirement. If it contradicts one or doesn't say, the purchase goes to a person, even under the auto threshold. The approval card shows the checklist.
   A hard failure blocks. A soft failure, a total over the auto threshold, or review-first mode routes to a human. Otherwise it auto-settles. The decision, its factors and a digest are sealed in the ledger.
 - **Prompt-injection tripwire.** About a dozen patterns scan untrusted text (seller messages). Untrusted text can only ever block a route, never approve one. The weak spot is stated in the README: it caught 1 of 5 held-out paraphrases.
 - **Simulate prompt-injection attack** injects a $900 payout proposal hidden in seller text and shows it blocked, with the reasons and latency.
 - **Human approval** mints a signed `APPROVED` token bound to one decision; settlement refuses without it.
 
 ## Discovery and negotiation (stage 2)
+
+- **Ask before buying** (`s02_clarify`). **Run agent** first calls `POST /api/clarify`, which searches the listings for each item and returns one question per attribute they describe that the request doesn't already settle: yes/no, a minimum or maximum (weight is asked as a maximum), or a choice. Unanswered questions add nothing. The answers travel as `requirements` on each need.
+  - With requirements, discovery reads up to 30 listings instead of 10, and the pick is the cheapest allowlisted listing that **confirms** every requirement. If none does, it's the cheapest one that only leaves some unconfirmed, and the fit factor sends it to a person. If every listing contradicts a requirement, the item is **declined**: nothing is bought, and Mission Control shows it under "Not bought".
+  - In negotiation, a seller whose own listing contradicts a requirement is excluded before bidding; the winner's fit is read from its listing.
+  - The requirements, each check and its outcome are sealed in the ledger (`requirements`, or `no_fit` for a decline) before the firewall decides.
+  - A need sent without `requirements` is never asked about, and runs exactly as before.
 
 - Live product search on **Channel3** gives a retail baseline and candidate sellers. Channel3 does not return return policies, so a labelled retailer table supplies them.
 - **Negotiation** is a buyer against four simulated sellers over exactly three bounded turns (quote, counter, final). Every seller message must pass a strict schema gate (`extra="forbid"`) or that seller is dropped (one of the four sends malformed offers on purpose). A reservation book allows exactly one commitment; the runners-up are cancelled. The negotiation table shows each seller's offers by turn, the buyer's counters, and the winner.

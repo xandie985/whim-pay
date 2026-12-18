@@ -54,7 +54,9 @@ export function ClarifyPanel({
       {result.needs.map((n) => (
         <fieldset key={n.index} className="space-y-1.5">
           <legend className="text-xs font-bold text-slate-800">
-            {n.description} <span className="font-normal text-slate-500">· {n.listings} listings</span>
+            {n.description} <span className="font-normal text-slate-500">
+              · {n.listings} listing{n.listings === 1 ? '' : 's'}
+            </span>
           </legend>
           {n.questions.length === 0 ? (
             <p className="text-[11px] text-slate-500">The listings describe nothing to ask about. The run will flag what it can't confirm.</p>

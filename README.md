@@ -4,7 +4,13 @@
 
 **An autonomous purchasing agent with a spend mandate it cannot talk its way past.** You hand it a budget and a mandate. It finds products on the real retail graph (Channel3), negotiates with sellers, and pays through PayPal. A deterministic firewall stands in front of every money movement, and every decision is sealed in a tamper-evident ledger. When a purchase is disputed, the agent defends it with evidence it sealed *before* the dispute. What happens next is read back into a tighter mandate, and the whole history is explorable in an embedded **AG Studio** command center.
 
-> The app opens in replay mode, so it never depends on sandbox uptime. Licensed under [Apache-2.0](LICENSE).
+WhimPay started at the [PayPal AI Hackathon 2026](https://paypalaihackathon.devpost.com/), where it was submitted as **PactGuard AI** ([original repository](https://github.com/xandie985/paypal-ai-hackathon)). This repository carries the same implementation forward.
+
+> **Project page:** [https://xandie985.github.io/whim-pay/](https://xandie985.github.io/whim-pay/)
+>
+> **Demo video (2:31):** [https://youtu.be/ZTwUr-tHtiE](https://youtu.be/ZTwUr-tHtiE): the whole loop against the PayPal sandbox, from mandate to dispute.
+>
+> **Live demo (hackathon build):** [https://pactguard-ai.onrender.com](https://pactguard-ai.onrender.com). It opens in replay mode, so it never depends on sandbox uptime; the free host may take a minute to wake. Licensed under [Apache-2.0](LICENSE).
 
 ## Try it (about two minutes)
 
@@ -33,7 +39,7 @@ No credentials are needed.
 
 ```bash
 make setup      # venv, npm install, copies .env.example to .env
-make test       # 191 tests
+make test       # 198 tests
 make backend    # API on :8000 (REPLAY_MODE=true runs everything offline)
 make frontend   # UI on :5173, in a second terminal
 ```
@@ -66,13 +72,14 @@ A replay deployment can still offer one real run. Set `ALLOW_SANDBOX_RUNS=true` 
 
 ## Evaluation
 
-`python -m eval.run_all` (from `backend/`) runs three offline, seeded evaluations and writes [`backend/eval/RESULTS.md`](backend/eval/RESULTS.md). The same checks run in `make test`.
+`python -m eval.run_all` (from `backend/`) runs four offline, seeded evaluations and writes [`backend/eval/RESULTS.md`](backend/eval/RESULTS.md). The same checks run in `make test`.
 
 | Evaluation | Result |
 |---|---|
 | **Firewall**, 55 scenarios with intended routes written down in advance | 51 routed as intended. Zero unsafe auto-settles for over-budget, over-cap, non-refundable, off-allowlist, review-first, agent-initiated payout, or directly phrased injection scenarios. Decision latency p50 0.03 ms. |
 | **Negotiation**, 20 seeded runs, 19 misbehaving sellers injected | All 19 dropped by the schema gate, none won, no run committed to two sellers, never more than 3 turns. Savings averaged 18.5% against **simulated** sellers (range 3.7% to 27.7%), so treat that figure as a property of the simulation. |
 | **Idempotency**, 10 retries of each money operation | Exactly 1 real side effect for order, capture, invoice, send, reminder and payout. |
+| **Fitness**, 15 Visa-style episodes with hidden requirements (8 dev, 7 frozen held-out) | The current loop never establishes a hidden requirement, so it passes 0 of 15. It buys the wrong product in 9 and a product that only happens to fit in 4. The firewall blocks none of the wrong purchases (3 auto-settle, 6 are approved by a person who sees only the cart), because it checks permission, not fit. Reference policies show what closes the gap: asking, treating a missing listing value as unmet, and reading past page one. See [`docs/research`](docs/research/README.md). |
 
 **Known weak spot, stated plainly:** prompt-injection detection is a regex tripwire. It catches every direct phrasing we tried and the paraphrases it was tuned against, but only **1 of 5** paraphrases written beforehand and never used to tune it. It is a tripwire, not the safeguard: seller text never changes a route except to block it, so a phrasing that slips through can only auto-settle a purchase that independently passes all four factors. A model-based classifier that may only escalate is the next step.
 
@@ -98,7 +105,7 @@ backend/
   app/runs.py   run sessions: the loop behind step functions a UI can pause
   app/api.py    REST + SSE, webhooks, Studio rows and lineage   ·   app/ai_proxy.py  Studio assistant proxy
   app/studio_paypal.py   PayPal account tables for the Command Center's PayPal pages (live sandbox read or fixture)
-  eval/         the three evaluations
+  eval/         the four evaluations
 ```
 
 ## Documentation
@@ -106,6 +113,7 @@ backend/
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): the loop, the shared primitives (ledger, lineage, request IDs, gate tokens, money), the hand-off guard table with the test behind each guard, the API map and security notes.
 - [`docs/FEATURES.md`](docs/FEATURES.md): a guide to every feature by area (Mission Control, firewall, negotiation, settlement, invoice forensics and payouts, webhooks, learning, ledger, Command Center and the AI assistant, testing), including what is implemented but not wired into the app.
 - [`docs/DISPUTES.md`](docs/DISPUTES.md): the dispute desk in depth: how a PayPal dispute is assessed, every response the desk can send, the return and inspection lifecycle, shipment tracking as delivery proof, what outcomes teach the mandate, and exactly what has been verified against the real sandbox.
+- [`docs/research/`](docs/research/README.md): agentic-commerce research notes (Visa's shopping-agent benchmark, liability and dispute evidence, protocols, literature review), a gap analysis of WhimPay against them, and an experiment backlog.
 - [`docs/OPERATIONS.md`](docs/OPERATIONS.md): modes, every environment variable, local development, Render deployment, real webhooks, the sandbox run button, how to verify a deployment, and known quirks.
 
 ## Credits

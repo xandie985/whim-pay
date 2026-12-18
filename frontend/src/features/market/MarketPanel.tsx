@@ -11,7 +11,7 @@ function CandidateCard({ c, baseline }: { c: Candidate; baseline: number }) {
       {c.image_url ? (
         <img src={c.image_url} alt={c.title} loading="lazy" className="h-28 w-full border-b border-slate-100 bg-slate-50 object-contain p-2" />
       ) : (
-        <div className="grid h-28 w-full place-items-center border-b border-slate-100 bg-gradient-to-br from-slate-50 to-indigo-50" aria-hidden="true">
+        <div className="grid h-28 w-full place-items-center border-b border-slate-100 bg-slate-50" aria-hidden="true">
           <span className="grid h-12 w-12 place-items-center rounded-xl bg-white text-base font-bold text-indigo-700 shadow-xs">
             {c.merchant.slice(0, 2).toUpperCase()}
           </span>

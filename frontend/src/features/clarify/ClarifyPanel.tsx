@@ -90,7 +90,7 @@ export function ClarifyPanel({
           type="button"
           disabled={busy}
           onClick={submit}
-          className="rounded-lg bg-indigo-600 py-2 text-xs font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+          className="btn-ink py-2 text-xs"
         >
           {answered ? `Buy with ${answered} requirement${answered === 1 ? '' : 's'}` : 'Nothing more, buy'}
         </button>

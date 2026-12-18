@@ -14,6 +14,7 @@ import { SummaryStrip } from './features/summary/SummaryStrip'
 import { Timeline } from './features/timeline/Timeline'
 import { WebhookInspector } from './features/webhooks/WebhookInspector'
 import { money } from './lib/format'
+import { Bot, CityScene, GateScene, HeroScene } from './features/pixel/Pixel'
 
 // Studio's bundle loads only when the Command Center opens (it is a large bundle).
 const CommandCenter = lazy(() => import('./studio/CommandCenter'))
@@ -28,14 +29,17 @@ function useHash() {
   return hash
 }
 
-const STAGES = [
-  'Mandate',
-  'Discover',
-  'Negotiate',
-  'Firewall',
-  'PayPal',
-  'Review',
+// Each stage chip jumps to where that stage shows up on the page.
+const STAGES: { name: string; target: string }[] = [
+  { name: 'Mandate', target: 'mandate' },
+  { name: 'Ask & discover', target: 'discover' },
+  { name: 'Negotiate', target: 'negotiate' },
+  { name: 'Firewall', target: 'decisions' },
+  { name: 'PayPal', target: 'deals' },
+  { name: 'Review', target: 'ledger-section' },
 ]
+
+const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
 export default function App() {
   const [mode, setMode] = useState<string>('…')
@@ -110,37 +114,35 @@ export default function App() {
   }
 
   return (
-    <div className={`min-h-screen bg-slate-50 text-slate-900 ${studio ? 'flex h-dvh flex-col' : ''}`}>
+    <div className={`min-h-screen bg-white text-slate-900 ${studio ? 'flex h-dvh flex-col' : ''}`}>
       {/* Top Application Bar */}
-      <header className="sticky top-0 z-50 flex flex-wrap items-center justify-between gap-y-2 border-b border-slate-200/80 bg-white/95 px-4 py-3 backdrop-blur-md sm:px-6">
-        <div className="flex items-center gap-5">
+      <header className="sticky top-0 z-50 flex flex-wrap items-center justify-between gap-y-2 border-b border-slate-200 bg-white/90 px-4 py-2.5 backdrop-blur-md sm:px-6">
+        <div className="flex items-center gap-3 sm:gap-5">
           <a href="#/" className="flex items-center gap-2.5 font-black tracking-tight text-slate-900 no-underline">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-teal-500 text-white shadow-md shadow-blue-500/20">
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-            </span>
+            <img src="/favicon.svg" alt="" className="h-7 w-7 [image-rendering:pixelated]" />
             <div>
-              <div className="text-base font-extrabold leading-none text-slate-900">WhimPay</div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Mission Control</div>
+              <div className="font-display text-lg font-bold leading-none text-slate-900">WhimPay</div>
+              <div className="mt-0.5 hidden font-pixel text-[9px] uppercase tracking-wider text-slate-500 sm:block">{studio ? 'Command Center' : 'Mission Control'}</div>
             </div>
           </a>
-          <nav className="flex items-center gap-1 text-xs font-semibold">
+          <nav className="flex items-center gap-1 text-[13px] font-semibold">
             <a
               href="#/"
-              className={`rounded-lg px-3 py-1.5 transition ${
-                !studio ? 'bg-slate-100 text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-900'
+              className={`whitespace-nowrap rounded-lg px-3 py-1.5 transition ${
+                !studio ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
-              Mission Control
+              <span className="sm:hidden">Mission</span>
+              <span className="hidden sm:inline">Mission Control</span>
             </a>
             <a
               href="#/studio"
-              className={`rounded-lg px-3 py-1.5 transition ${
-                studio ? 'bg-slate-100 text-slate-900 shadow-2xs' : 'text-slate-500 hover:text-slate-900'
+              className={`whitespace-nowrap rounded-lg px-3 py-1.5 transition ${
+                studio ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
-              Command Center
+              <span className="sm:hidden">Command</span>
+              <span className="hidden sm:inline">Command Center</span>
             </a>
           </nav>
         </div>
@@ -158,7 +160,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setShowModeModal(true)}
-            className="flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-600 transition hover:bg-slate-100"
+            className="flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1 font-pixel text-[10px] uppercase text-slate-600 transition hover:border-slate-900"
             title="Click to view Sandbox vs Replay details"
           >
             <span className={`h-2 w-2 rounded-full ${mode === 'live sandbox' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
@@ -169,7 +171,7 @@ export default function App() {
             type="button"
             disabled={demoBusy}
             onClick={runDemoShowcase}
-            className="hidden items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-600 px-3 py-1.5 text-xs font-bold text-white shadow-xs transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50 md:flex"
+            className="btn-ink hidden px-3 py-1.5 text-xs md:inline-flex"
             title="Execute complete 10-stage loop immediately on an in-memory ledger"
           >
             {demoBusy ? (
@@ -182,7 +184,7 @@ export default function App() {
               </>
             ) : (
               <>
-                <svg className="h-3.5 w-3.5 text-amber-300" fill="currentColor" viewBox="0 0 20 20">
+                <svg className="h-3.5 w-3.5 text-yellow-300" fill="currentColor" viewBox="0 0 20 20">
                   <path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" />
                 </svg>
                 Run 10-Stage Showcase
@@ -194,8 +196,8 @@ export default function App() {
 
       {/* Replay vs Live Info Modal */}
       {showModeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs" onClick={() => setShowModeModal(false)}>
+          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl [animation:pop_.25s_ease]" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">Execution Mode</h3>
@@ -249,10 +251,10 @@ export default function App() {
           </Suspense>
         </main>
       ) : (
-        <div className="mx-auto max-w-[1440px] p-4 lg:p-6">
+        <div className="mx-auto max-w-[1440px] px-4 pt-4 lg:px-6 lg:pt-6">
           <div className="grid gap-6 lg:grid-cols-[340px_minmax(0,1fr)] items-start">
             {/* Sticky Sidebar: Mandate Controls */}
-            <aside className="lg:sticky lg:top-20 space-y-4">
+            <aside id="mandate" className="scroll-mt-20 space-y-4 lg:sticky lg:top-20">
               <MandateForm
                 busy={busy}
                 sandboxAvailable={sandboxAvailable}
@@ -268,7 +270,7 @@ export default function App() {
             <div className="min-w-0 space-y-5">
               {/* 10-Stage Showcase Completed Banner */}
               {demoResult && (
-                <div className="rounded-2xl border border-emerald-300 bg-gradient-to-r from-emerald-50 via-teal-50 to-sky-50 p-5 shadow-sm">
+                <div className="rounded-2xl border border-emerald-300 bg-emerald-50/60 p-5 [animation:pop_.35s_ease]">
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-2 text-sm font-bold text-emerald-950">
                       <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-600 text-white">
@@ -318,46 +320,59 @@ export default function App() {
 
               {/* Hero Banner */}
               <div className="v1-hero">
-                <div className="flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase tracking-widest text-sky-200">
-                  Mandate-bound procurement
-                  {run?.sandbox && (
-                    <span className="rounded-full bg-amber-300 px-2 py-0.5 tracking-wide text-amber-950 normal-case">
-                      PayPal sandbox run · real orders, test money
-                    </span>
-                  )}
+                <div className="hero-copy">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="eyebrow">Mandate-bound shopping</span>
+                    {run?.sandbox && (
+                      <span className="rounded-md bg-yellow-300 px-2 py-0.5 text-[11px] font-semibold text-slate-900">
+                        PayPal sandbox run · real orders, test money
+                      </span>
+                    )}
+                  </div>
+                  <h1 className="mt-2 text-[1.7rem] font-bold leading-[1.08] text-slate-900 sm:text-[2.1rem]">
+                    Your agent gets a budget.
+                    <br />
+                    You keep the final say.
+                  </h1>
+                  <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-slate-600">
+                    It asks what you need, finds and haggles, then a firewall checks warrant, returns, price, budget and fit before PayPal moves
+                    a cent. Seller text can stop a purchase. It can never approve one.
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <div className="kpi">
+                      <small>Budget</small>
+                      <b key={String(run?.budget ?? currentMandate.budget)}>{money(run?.budget ?? currentMandate.budget)}</b>
+                    </div>
+                    <div className="kpi">
+                      <small>Auto below</small>
+                      <b>{money((run && runMandate ? runMandate : currentMandate).auto_threshold)}</b>
+                    </div>
+                    <div className="kpi">
+                      <small>Captured</small>
+                      <b key={`c${capturedCount}`}>{capturedCount}</b>
+                    </div>
+                    <div className="kpi">
+                      <small>Blocked / held</small>
+                      <b key={`h${blockedCount + heldItems.length}`}>{blockedCount + heldItems.length}</b>
+                    </div>
+                  </div>
                 </div>
-                <h3 className="mt-1 text-2xl font-black tracking-tight text-white sm:text-3xl">
-                  Give the agent a budget. Keep the final say.
-                </h3>
-                <p className="mt-1.5 max-w-2xl text-xs text-sky-100 sm:text-sm">
-                  Every purchase is checked for warrant, reversibility and price before PayPal moves money. Untrusted vendor text can never issue a payout.
-                </p>
-                <div className="mt-5 flex flex-wrap gap-2.5">
-                  <div className="min-w-[110px] rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 backdrop-blur-xs">
-                    <small className="block text-[10px] font-bold uppercase tracking-wider text-sky-200">Budget</small>
-                    <b className="text-lg font-bold text-white">{money(run?.budget ?? currentMandate.budget)}</b>
-                  </div>
-                  <div className="min-w-[110px] rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 backdrop-blur-xs">
-                    <small className="block text-[10px] font-bold uppercase tracking-wider text-sky-200">Auto below</small>
-                    <b className="text-lg font-bold text-white">{money((run && runMandate ? runMandate : currentMandate).auto_threshold)}</b>
-                  </div>
-                  <div className="min-w-[110px] rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 backdrop-blur-xs">
-                    <small className="block text-[10px] font-bold uppercase tracking-wider text-sky-200">Captured</small>
-                    <b className="text-lg font-bold text-white">{capturedCount}</b>
-                  </div>
-                  <div className="min-w-[110px] rounded-xl border border-white/20 bg-white/10 px-3.5 py-2 backdrop-blur-xs">
-                    <small className="block text-[10px] font-bold uppercase tracking-wider text-sky-200">Blocked / Held</small>
-                    <b className="text-lg font-bold text-white">{blockedCount + heldItems.length}</b>
-                  </div>
-                </div>
+                <HeroScene className="hero-scene" />
               </div>
 
               {/* 6-Stage Interactive Rail */}
-              <div className="stage-rail" aria-label="Run stages">
+              <nav className="stage-rail" aria-label="Run stages">
                 {STAGES.map((s, idx) => {
                   const status = getStageStatus(idx)
                   return (
-                    <div key={s} className={`stage ${status}`}>
+                    <button
+                      type="button"
+                      key={s.name}
+                      className={`stage ${status}`}
+                      onClick={() => jump(s.target)}
+                      aria-current={status === 'active' ? 'step' : undefined}
+                      title={`Jump to ${s.name}`}
+                    >
                       <span className="stage-dot">
                         {status === 'done' ? (
                           <svg className="h-3 w-3 stroke-current" fill="none" viewBox="0 0 24 24" strokeWidth="3">
@@ -367,11 +382,12 @@ export default function App() {
                           idx + 1
                         )}
                       </span>
-                      <span>{s}</span>
-                    </div>
+                      <span>{s.name}</span>
+                      {status === 'active' && busy && <Bot kind="shades" walking size={26} />}
+                    </button>
                   )
                 })}
-              </div>
+              </nav>
 
               {/* Global Error Banner */}
               {error && (
@@ -381,8 +397,8 @@ export default function App() {
               )}
 
               {/* High-Visibility Decision Section */}
-              <section className="space-y-3">
-                <div className="flex items-center gap-2 text-sm font-bold text-slate-800">
+              <section id="decisions" className="scroll-mt-20 space-y-3">
+                <div className="flex items-center gap-2 font-display text-base font-bold text-slate-900">
                   <svg className="h-4 w-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -472,30 +488,32 @@ export default function App() {
                 )}
               </section>
 
-              {/* Before First Run: Operator Guidance */}
+              {/* Before First Run: how a run goes */}
               {!run && (
-                <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-                  <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                    <svg className="h-4 w-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                    Guided Workspace Architecture
-                  </div>
-                  <p className="mt-2 text-sm text-slate-700 leading-relaxed">
-                    WhimPay delegates discovery and negotiation to autonomous agents, but strictly enforces spending bounds, vendor allowlists, return policies, and human approval gates before PayPal executes payouts.
-                  </p>
-                  <div className="mt-4 grid gap-3 sm:grid-cols-3 text-xs">
-                    <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                      <b className="block text-slate-900 font-semibold">1. Mandate &amp; Presets</b>
-                      <span className="text-slate-500">Choose between Office setup ($2.2k) or Strict review ($1.2k) to test auto vs manual gates.</span>
+                <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                  <div className="grid gap-0 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+                    <div className="p-5">
+                      <span className="eyebrow">How a run goes</span>
+                      <h2 className="mt-1.5 text-xl font-bold text-slate-900">Press Run agent. Watch every step.</h2>
+                      <ol className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+                        {[
+                          ['Set the rules', 'Pick a preset or set your own budget, auto-approve limit, sellers and return window.'],
+                          ['Answer a few questions', 'They come from what the listings describe. Skip what you don’t mind about.'],
+                          ['Approve what’s held', 'Anything over the limit, with hidden terms or a spec it can’t confirm waits for you.'],
+                        ].map(([t, d], i) => (
+                          <li key={t} className="rounded-xl border border-slate-200 p-3 transition hover:border-slate-900">
+                            <span className="font-pixel text-[11px] text-orange-700">0{i + 1}</span>
+                            <b className="mt-1 block font-display text-slate-900">{t}</b>
+                            <span className="mt-1 block text-xs leading-relaxed text-slate-600">{d}</span>
+                          </li>
+                        ))}
+                      </ol>
                     </div>
-                    <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                      <b className="block text-slate-900 font-semibold">2. Discovery &amp; Firewall</b>
-                      <span className="text-slate-500">Live multi-seller quote discovery with bounded negotiation and deterministic rules.</span>
-                    </div>
-                    <div className="rounded-xl border border-slate-100 bg-slate-50 p-3">
-                      <b className="block text-slate-900 font-semibold">3. PayPal &amp; Sealed Ledger</b>
-                      <span className="text-slate-500">Tamper-evident hash chain evidence and real PayPal order authorization &amp; capture.</span>
+                    <div className="flex flex-col justify-end gap-2 border-t border-slate-200 bg-slate-50 p-5 md:border-t-0 md:border-l">
+                      <GateScene className="w-full" />
+                      <p className="text-xs leading-relaxed text-slate-600">
+                        After a run, try <b className="text-slate-900">Simulate prompt-injection attack</b>: a $900 payout hidden in seller text, blocked in under a millisecond.
+                      </p>
                     </div>
                   </div>
                 </section>
@@ -507,7 +525,7 @@ export default function App() {
               {/* Discovery (wide, one scrolling row per item type) beside the run's activity stream (narrow, scrolls
                   vertically inside the discovery panel's height). Stacks on small screens. */}
               {run && (
-                <div className="grid gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)]">
+                <div id="discover" className="grid scroll-mt-20 gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(16rem,1fr)]">
                   <MarketPanel events={events} />
                   <div className="relative h-72 xl:sticky xl:top-20 xl:h-[calc(100dvh-7rem)] xl:min-h-[20rem] xl:self-start">
                     <Timeline events={events} className="absolute inset-0" />
@@ -517,9 +535,9 @@ export default function App() {
 
               {/* Deals, Firewall & Settlement */}
               {run && (
-                <section className="space-y-3">
+                <section id="deals" className="scroll-mt-20 space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="flex items-center gap-2 text-sm font-bold text-slate-800">
+                    <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
                       <svg className="h-4 w-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                       </svg>
@@ -550,11 +568,13 @@ export default function App() {
                 </section>
               )}
 
-              <NegotiationArena events={events} />
+              <div id="negotiate" className="scroll-mt-20">
+                <NegotiationArena events={events} />
+              </div>
 
               {/* System & Security Strip */}
               <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+                <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
                   <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                   </svg>
@@ -574,7 +594,7 @@ export default function App() {
 
               {/* Verification & Desk Panels */}
               {run && (
-                <div id="ledger-section">
+                <div id="ledger-section" className="scroll-mt-20">
                   <LedgerPanel runId={run.run_id} entries={run.ledger_entries} />
                 </div>
               )}
@@ -582,40 +602,34 @@ export default function App() {
               <DisputeDesk run={run} live={mode === 'live sandbox'} />
 
               {/* Application Footer */}
-              <footer className="mt-8 border-t border-slate-200 pt-6 text-xs text-slate-500">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <div className="font-bold text-slate-800">WhimPay</div>
-                    <p className="mt-0.5 text-slate-500">
-                      Autonomous procurement spend firewall &amp; tamper-evident evidence ledger.
-                    </p>
+              <footer className="mt-10 border-t border-slate-200 pt-6 text-xs text-slate-500">
+                <CityScene className="-mx-4 lg:-mx-6" />
+                <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <img src="/favicon.svg" alt="" className="h-6 w-6 [image-rendering:pixelated]" />
+                    <div>
+                      <div className="font-display text-sm font-bold text-slate-900">WhimPay</div>
+                      <p className="text-slate-500">Agents buying at our whim. Apache-2.0.</p>
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-4 font-semibold text-slate-600">
-                    <a
-                      href="https://github.com/xandie985/whim-pay"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="hover:text-blue-600 hover:underline"
-                    >
-                      Source Code (GitHub)
+                  <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-semibold text-slate-700">
+                    <a href="https://xandie985.github.io/whim-pay/" target="_blank" rel="noreferrer" className="hover:text-orange-700">
+                      Project page
                     </a>
-                    <span>·</span>
-                    <a href="/docs" target="_blank" rel="noreferrer" className="hover:text-blue-600 hover:underline">
-                      REST API Docs
+                    <a href="https://github.com/xandie985/whim-pay" target="_blank" rel="noreferrer" className="hover:text-orange-700">
+                      GitHub
                     </a>
-                    <span>·</span>
-                    <a href="#/studio" className="hover:text-blue-600 hover:underline">
+                    <a href="/docs" target="_blank" rel="noreferrer" className="hover:text-orange-700">
+                      API docs
+                    </a>
+                    <a href="#/studio" className="hover:text-orange-700">
                       Command Center
                     </a>
-                    <span>·</span>
-                    <span className="rounded bg-slate-200/60 px-2 py-0.5 text-[11px] text-slate-700">
-                      Apache-2.0
-                    </span>
                   </div>
                 </div>
-                <div className="mt-4 flex flex-col gap-1 text-[11px] text-slate-400 sm:flex-row sm:justify-between">
-                  <span>Agents buying at our whim</span>
-                  <span>PayPal REST APIs: Orders v2, Payouts v1, Webhooks, Invoicing, Disputes</span>
+                <div className="mt-4 flex flex-col gap-1 pb-6 text-[11px] text-slate-400 sm:flex-row sm:justify-between">
+                  <span>Every decision is sealed in a hash-chained ledger.</span>
+                  <span>PayPal: Orders v2, Payouts v1, Webhooks, Invoicing, Disputes</span>
                 </div>
               </footer>
             </div>

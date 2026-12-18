@@ -4,13 +4,11 @@
 
 **An autonomous purchasing agent with a spend mandate it cannot talk its way past.** You hand it a budget and a mandate. It finds products on the real retail graph (Channel3), negotiates with sellers, and pays through PayPal. A deterministic firewall stands in front of every money movement, and every decision is sealed in a tamper-evident ledger. When a purchase is disputed, the agent defends it with evidence it sealed *before* the dispute. What happens next is read back into a tighter mandate, and the whole history is explorable in an embedded **AG Studio** command center.
 
-WhimPay started at the [PayPal AI Hackathon 2026](https://paypalaihackathon.devpost.com/), where it was submitted as **PactGuard AI** ([original repository](https://github.com/xandie985/paypal-ai-hackathon)). This repository carries the same implementation forward.
-
 > **Project page:** [https://xandie985.github.io/whim-pay/](https://xandie985.github.io/whim-pay/)
 >
 > **Demo video (2:31):** [https://youtu.be/ZTwUr-tHtiE](https://youtu.be/ZTwUr-tHtiE): the whole loop against the PayPal sandbox, from mandate to dispute.
 >
-> **Live demo (hackathon build):** [https://pactguard-ai.onrender.com](https://pactguard-ai.onrender.com). It opens in replay mode, so it never depends on sandbox uptime; the free host may take a minute to wake. Licensed under [Apache-2.0](LICENSE).
+> **Earlier build, live:** [PactGuard AI](https://pactguard-ai.onrender.com). It opens in replay mode, so it never depends on sandbox uptime; the free host may take a minute to wake. Licensed under [Apache-2.0](LICENSE).
 
 ## Try it (about two minutes)
 

@@ -4,143 +4,150 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WhimPay</title>
-<meta name="description" content="WhimPay: an autonomous purchasing agent with a spend mandate it cannot talk its way past. Deterministic payment firewall, PayPal settlement, tamper-evident ledger, dispute defence and an AG Studio command center.">
+<meta name="description" content="WhimPay is a shopping agent that finds products, negotiates and pays through PayPal, with a deterministic firewall in front of every payment and a tamper-evident ledger behind it.">
 <meta property="og:title" content="WhimPay: agents buying at our whim">
-<meta property="og:description" content="An autonomous purchasing agent with a spend mandate it cannot talk its way past. Built on PayPal, Channel3, AG Studio and Claude.">
+<meta property="og:description" content="Your shopping agent gets a budget. You keep the final say.">
 <meta property="og:image" content="assets/mission-control.jpg">
 <meta property="og:type" content="website">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&family=Silkscreen&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
-  --bg:light-dark(#ffffff,#0a0f1e);--alt:light-dark(#f4f6fb,#0f1629);--ink:light-dark(#0e1424,#e8ecf6);--mute:light-dark(#4a5470,#a3adc6);
-  --line:light-dark(#e2e6f0,#1f2a44);--card:light-dark(#ffffff,#121a30);
-  --navy:#0b1430;--blue:#2f6bff;--blue2:light-dark(#2f6bff,#6f9bff);
-  --ok:light-dark(#0f8a5f,#3fd29b);--hold:light-dark(#b26a00,#f3b44a);--block:light-dark(#c4302b,#ff6b66);
-  --okbg:light-dark(#e7f7f0,#0f2a22);--holdbg:light-dark(#fff4e0,#2c2210);--blockbg:light-dark(#fdeceb,#2e1416)}
+  --bg:light-dark(#fbf7ef,#14110d);--alt:light-dark(#f3ecdf,#1c1813);--ink:light-dark(#17130e,#f3ede3);--mute:light-dark(#5b5246,#b3a998);
+  --line:light-dark(#e3d9c8,#332c23);--card:light-dark(#fffdf8,#1a1611);
+  --o:#ff7000;--o2:light-dark(#d95500,#ff8a2b);--y:#ffd800;--r:#e10500}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 img{max-width:100%;display:block}
-a{color:var(--blue2)}
-h1,h2,h3{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;line-height:1.1;margin:0}
-h2{font-size:clamp(28px,3.6vw,42px);letter-spacing:-.02em}
-h3{font-size:19px}
+a{color:var(--o2)}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0;letter-spacing:-.02em}
+h2{font-size:clamp(30px,4vw,48px)}
+h3{font-size:19px;letter-spacing:-.01em;line-height:1.25}
 p{margin:0}
-.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band{padding-block:clamp(48px,7vw,104px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
 .alt{background:var(--alt)}
-.lead{color:var(--mute);font-size:17px;max-width:68ch;margin-top:14px}
-code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--alt);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.lead{color:var(--mute);font-size:18px;max-width:64ch;margin-top:18px}
+.px{font-family:Silkscreen,ui-monospace,monospace;font-size:13px;letter-spacing:.02em}
+code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--alt);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+svg.sprite{display:block;width:100%;height:auto;shape-rendering:crispEdges;overflow:visible}
 
 /* nav */
-nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:20px;height:60px;padding-inline:max(5vw,16px)}
-.brand{display:flex;align-items:center;gap:10px;font:800 19px "Plus Jakarta Sans",sans-serif;color:var(--ink);text-decoration:none}
-.brand img{width:26px}
-.links{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
-.links a{flex:none;color:var(--mute);text-decoration:none;font-weight:500;font-size:15px;padding:10px 10px;border-radius:8px}
+.brand{display:flex;align-items:center;gap:10px;font:700 20px "Inter Tight",sans-serif;color:var(--ink);text-decoration:none}
+.brand img{width:24px;image-rendering:pixelated}
+.links{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.links a{flex:none;color:var(--mute);text-decoration:none;font-weight:500;font-size:15px;padding:10px 11px;border-radius:6px}
 .links a:hover{color:var(--ink);background:var(--alt)}
 @media(max-width:760px){.links a.opt{display:none}}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--o);outline-offset:2px}
 
 /* hero */
-.hero{background:radial-gradient(120% 90% at 85% 10%,#2a54c9 0,#132257 45%,var(--navy) 75%);color:#fff}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,4vw,56px);align-items:center}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,72px);align-items:center}
 @media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
-.tag{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:#c9d6ff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);padding:6px 12px;border-radius:999px}
-.tag i{width:8px;height:8px;border-radius:50%;background:#3fd29b;display:inline-block}
-.hero h1{font-size:clamp(34px,4.6vw,54px);letter-spacing:-.025em;margin-top:20px}
-.hero p.sub{color:#c9d3ee;font-size:18px;margin-top:18px;max-width:56ch}
-.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;font-weight:600;text-decoration:none;font-size:15px}
-.btn.pri{background:var(--blue);color:#fff;box-shadow:0 8px 24px rgba(47,107,255,.35)}
-.btn.sec{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22)}
-.btn:hover{filter:brightness(1.08)}
-.btn:focus-visible,.links a:focus-visible{outline:3px solid #8fb0ff;outline-offset:2px}
-.note{font-size:13px;color:#9fb0dc;margin-top:16px}
-.shot{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.12)}
-.bar{display:flex;gap:6px;align-items:center;padding:9px 12px;background:#e9edf5}
-.bar b{width:10px;height:10px;border-radius:50%;background:#c6cbd8}
-.bar span{margin-left:10px;font-size:12px;color:#5a6480;background:#fff;border-radius:6px;padding:2px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hero h1{font-size:clamp(38px,5.2vw,64px)}
+.hero p.sub{color:var(--mute);font-size:19px;margin-top:22px;max-width:52ch}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:6px;font-weight:600;text-decoration:none;font-size:15.5px}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.sec{color:var(--ink);border:1.5px solid var(--ink)}
+.btn:hover{background:var(--o);color:#17130e;border-color:var(--o)}
+.earlier{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);color:var(--mute);font-size:15px;max-width:56ch}
+.earlier a{font-weight:600}
+.scene{border-radius:4px;overflow:hidden;--k:#1d1a16}
+#gate-scene{--k:light-dark(#1d1a16,#efe7da)}
+footer .scene{--k:#efe7da;overflow:visible}
 
 /* figures */
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;border-block:1px solid var(--line)}
-.figs div{padding:26px 20px;border-left:1px solid var(--line)}
-.figs div:first-child{border-left:0}
-.figs strong{display:block;font:800 clamp(28px,3vw,38px)/1 "Plus Jakarta Sans",sans-serif;color:var(--blue2)}
-.figs span{display:block;color:var(--mute);font-size:14px;margin-top:8px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:1px solid var(--line)}
+.figs div{padding:28px 20px 8px 0}
+.figs strong{display:block;font:700 clamp(32px,3.4vw,44px)/1 "Inter Tight",sans-serif;letter-spacing:-.02em}
+.figs span{display:block;color:var(--mute);font-size:14.5px;margin-top:10px;max-width:22ch}
+
+/* shots */
+.frame{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.cap{color:var(--mute);font-size:14px;margin-top:10px}
 
 /* loop */
-.loop{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;counter-reset:s}
-.loop li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;counter-increment:s}
-.loop li::before{content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:13px;margin-bottom:10px}
-.loop b{display:block;font-size:16px}
-.loop p{color:var(--mute);font-size:14.5px;margin-top:4px}
+.loop{list-style:none;padding:0;margin:44px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);counter-reset:s}
+.loop li{padding:22px 22px 26px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);counter-increment:s}
+.loop li::before{content:counter(s,decimal-leading-zero);display:block;font:13px Silkscreen,monospace;color:var(--o2);margin-bottom:12px}
+.loop b{display:block;font-size:17px}
+.loop p{color:var(--mute);font-size:15px;margin-top:6px}
 
 /* split */
-.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,4vw,56px);align-items:center}
-.split.rev{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
-@media(max-width:900px){.split,.split.rev{grid-template-columns:minmax(0,1fr)}.split.rev .shot{order:2}}
-.split .shot{box-shadow:0 20px 50px rgba(14,20,36,.18),0 0 0 1px var(--line)}
-.factors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
-.factors div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
-.factors b{display:block}
-.factors span{color:var(--mute);font-size:14px}
-.routes{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.routes span{font:600 13px ui-monospace,Menlo,monospace;padding:6px 10px;border-radius:8px}
-.r1{background:var(--okbg);color:var(--ok)}.r2{background:var(--holdbg);color:var(--hold)}.r3{background:var(--blockbg);color:var(--block)}
-ul.ticks{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
-ul.ticks li{padding-left:28px;position:relative;color:var(--mute)}
-ul.ticks li b{color:var(--ink)}
-ul.ticks li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:8px;border-left:2.5px solid var(--ok);border-bottom:2.5px solid var(--ok);transform:rotate(-45deg)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.split.rev{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+@media(max-width:900px){.split,.split.rev{grid-template-columns:minmax(0,1fr)}.split.rev>:first-child{order:2}}
+.factors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px;margin-top:30px}
+.factors b{display:block;font-size:16.5px}
+.factors span{color:var(--mute);font-size:15px}
+.routes{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.routes span{padding:6px 10px;border-radius:4px;border:1px solid var(--line);background:var(--card)}
+.routes i{display:inline-block;width:8px;height:8px;margin-right:8px;vertical-align:1px}
+ul.plain{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:16px}
+ul.plain li{color:var(--mute);padding-left:22px;position:relative}
+ul.plain li::before{content:"";position:absolute;left:0;top:9px;width:8px;height:8px;background:var(--o)}
+ul.plain b{color:var(--ink)}
 
 /* evaluation */
-.evals{display:grid;gap:14px;margin-top:32px}
-.ev{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:20px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-@media(max-width:700px){.ev{grid-template-columns:minmax(0,1fr);gap:8px}}
-.ev h3{font-size:17px}
-.ev small{display:block;color:var(--mute);font-size:13.5px;margin-top:4px}
-.ev p{color:var(--mute);font-size:15px}
-.ev .meter{height:10px;border-radius:99px;background:var(--alt);overflow:hidden;margin-bottom:10px;border:1px solid var(--line)}
-.ev .meter i{display:block;height:100%;background:var(--ok)}
-.ev.warn .meter i{background:var(--block)}
-.ev .big{font:800 22px "Plus Jakarta Sans",sans-serif;color:var(--ink);margin-bottom:6px}
+.evals{margin-top:40px;border-top:1px solid var(--line)}
+.ev{display:grid;grid-template-columns:minmax(0,230px) minmax(0,220px) minmax(0,1fr);gap:24px;padding:26px 0;border-bottom:1px solid var(--line);align-items:baseline}
+@media(max-width:820px){.ev{grid-template-columns:minmax(0,1fr);gap:6px}}
+.ev small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.ev .big{font:700 26px/1.1 "Inter Tight",sans-serif;letter-spacing:-.01em}
+.ev p{color:var(--mute);font-size:15.5px}
+.ev p b{color:var(--ink)}
 
 /* table */
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;margin-top:28px;font-size:15px}
-th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:13px;color:var(--mute);font-weight:600}
-td:first-child{font-weight:600;white-space:nowrap}
-.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
-.live{background:var(--okbg);color:var(--ok)}.sim{background:var(--holdbg);color:var(--hold)}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-weight:500}}
+table{border-collapse:collapse;width:100%;margin-top:32px;font-size:15px}
+th,td{text-align:left;padding:13px 14px 13px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13.5px;color:var(--mute);font-weight:500}
+td:first-child{font-weight:600}
+td:nth-child(2){white-space:nowrap}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-weight:500}}
 
-/* stack chips */
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
-.chips span{border:1px solid var(--line);background:var(--card);padding:7px 12px;border-radius:10px;font-size:14px;font-weight:500}
-.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:32px}
-.tools div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.tools p{color:var(--mute);font-size:14.5px;margin-top:6px}
+/* logos */
+.logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));margin-top:40px;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.logos div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:26px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;font-size:14px;font-weight:500}
+.logos i{width:34px;height:34px;background:var(--ink);-webkit-mask:var(--u) center/contain no-repeat;mask:var(--u) center/contain no-repeat}
+.logos .word{height:34px;display:grid;place-items:center;font:700 19px "Inter Tight",sans-serif;letter-spacing:-.02em}
+.logos small{display:block;color:var(--mute);font-weight:400;font-size:12.5px;margin-top:2px}
 
 /* video */
-.video{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 20px 50px rgba(14,20,36,.25)}
+.video{position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#000}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 
-/* research */
-.quote{font:700 clamp(22px,2.6vw,30px)/1.25 "Plus Jakarta Sans",sans-serif;border-left:4px solid var(--blue);padding-left:20px;margin-top:28px;max-width:40ch}
-.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:32px}
-.next div{border-top:3px solid var(--blue);background:var(--card);border-radius:0 0 12px 12px;padding:16px 18px;border-inline:1px solid var(--line);border-bottom:1px solid var(--line)}
-.next p{color:var(--mute);font-size:14.5px;margin-top:6px}
+/* next */
+.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px;margin-top:44px}
+.next p{color:var(--mute);font-size:15px;margin-top:8px}
 
-footer{background:var(--navy);color:#c9d3ee}
-footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+/* pixel strip + footer */
+.strip{height:24px;background:
+ linear-gradient(90deg,var(--y) 0 25%,#ffaf00 25% 50%,var(--o) 50% 75%,var(--r) 75%);}
+footer{background:#17130e;color:#cfc6b8}
+footer .wrap{display:grid;gap:24px}
+footer .row{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
 footer a{color:#fff}
 footer .brand{color:#fff}
+
+/* walking */
+@keyframes walk{from{transform:translateX(calc(-40px - var(--x)))}to{transform:translateX(calc(var(--w) + 10px - var(--x)))}}
+@keyframes legA{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes legB{0%,49%{opacity:0}50%,100%{opacity:1}}
+@keyframes bob{0%,49%{transform:translateY(0)}50%,100%{transform:translateY(-1px)}}
+@keyframes bump{0%,100%{transform:translateX(0)}50%{transform:translateX(-2px)}}
+.walker{animation:walk var(--d) linear infinite;animation-delay:var(--dl)}
+.walker .la{animation:legA .5s infinite}.walker .lb{animation:legB .5s infinite}
+.walker .up{animation:bob .5s infinite}
+.stuck{animation:bump 1.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.walker,.walker .up,.stuck{animation:none}.walker .la{animation:none}.walker .lb{animation:none;opacity:0}}
 </style>
 </head>
 <body>
@@ -149,11 +156,11 @@ footer .brand{color:#fff}
   <div class="wrap">
     <a class="brand" href="#top"><img src="assets/favicon.svg" alt="">WhimPay</a>
     <div class="links">
-      <a href="#loop">Loop</a>
-      <a href="#firewall">Firewall</a>
-      <a href="#eval" class="opt">Evaluation</a>
+      <a href="#loop">How it works</a>
+      <a href="#firewall" class="opt">Firewall</a>
+      <a href="#eval">Results</a>
       <a href="#demo" class="opt">Demo</a>
-      <a href="#research" class="opt">Research</a>
+      <a href="#next" class="opt">Next</a>
       <a href="https://github.com/xandie985/whim-pay">GitHub</a>
     </div>
   </div>
@@ -162,178 +169,249 @@ footer .brand{color:#fff}
 <header class="hero band" id="top">
   <div class="wrap">
     <div>
-      <span class="tag"><i></i>Built at the PayPal AI Hackathon 2026</span>
-      <h1>An AI purchasing agent with a spend mandate it can't talk its way past.</h1>
-      <p class="sub">Hand it a budget and a mandate. It finds products on a real retail graph, negotiates with sellers and pays through PayPal. A deterministic firewall stands in front of every money movement, every decision is sealed in a tamper-evident ledger, and disputes are defended with evidence sealed before they existed.</p>
+      <h1>Your shopping agent gets a budget. You keep the final say.</h1>
+      <p class="sub">WhimPay finds products, haggles with sellers and pays through PayPal. Before a cent moves, a firewall checks the purchase against the rules you set. It doesn't use an LLM, so a clever seller can't argue with it. Every decision goes into a ledger nobody can quietly edit, and when someone disputes a charge, the evidence is already waiting.</p>
       <div class="ctas">
-        <a class="btn pri" href="https://pactguard-ai.onrender.com" target="_blank" rel="noopener">Open the live demo</a>
-        <a class="btn sec" href="#demo">Watch the 2:31 video</a>
-        <a class="btn sec" href="https://github.com/xandie985/whim-pay">Source code</a>
+        <a class="btn pri" href="#demo">Watch the 2:31 demo</a>
+        <a class="btn sec" href="https://github.com/xandie985/whim-pay">Read the code</a>
       </div>
-      <p class="note">The live demo is the hackathon deployment, submitted as PactGuard AI. It runs in replay mode, so it never depends on sandbox uptime. The free host can take about a minute to wake up.</p>
+      <p class="earlier">Want to click around first? An earlier build, <a href="https://pactguard-ai.onrender.com" target="_blank" rel="noopener">PactGuard AI</a>, is running online. It starts in replay mode, so you won't need any keys. It's on a free host, so give it a minute to wake up.</p>
     </div>
-    <div class="shot">
-      <div class="bar"><b></b><b></b><b></b><span>Mission Control, after the 10-stage showcase run</span></div>
-      <img src="assets/mission-control.jpg" width="1280" height="800" alt="Mission Control: the mandate form on the left, a completed 10-stage showcase summary with evaluated spend, firewall routes and a verified ledger chain.">
-    </div>
+    <div class="scene" id="hero-scene" role="img" aria-label="Pixel-art robots pushing shopping carts across an orange sunset: one wears sunglasses, one is dressed in 80s neon with a headband, one has a party hat."></div>
   </div>
 </header>
 
-<section class="wrap" aria-label="Key figures">
+<section class="wrap" aria-label="Key figures" style="padding-inline:max(5vw,16px)">
   <div class="figs">
-    <div><strong>10</strong><span>stages from mandate to learning</span></div>
-    <div><strong>0</strong><span>unsafe auto-settles across 55 firewall scenarios</span></div>
-    <div><strong>0.03 ms</strong><span>median firewall decision, no LLM in the path</span></div>
-    <div><strong>1×</strong><span>real side effect per money operation, over 10 retries</span></div>
-    <div><strong>198</strong><span>backend tests, run in CI with lint</span></div>
-  </div>
-</section>
-
-<section class="band" id="loop">
-  <div class="wrap">
-    <h2>One loop, from delegation to defence</h2>
-    <p class="lead">Each stage is a pure module over a hash-chained ledger. A mandate is hashed into the root of a lineage ID that every later call and ledger row carries, so any purchase can be traced back to the exact policy that allowed it.</p>
-    <ol class="loop">
-      <li><b>Delegate</b><p>Budget, auto-approve threshold, per-transaction cap, vendor allowlist and return policy become a hashed mandate.</p></li>
-      <li><b>Discover</b><p>Live product search on Channel3 sets a retail price baseline.</p></li>
-      <li><b>Negotiate</b><p>Three bounded turns with several sellers. Any message that fails the schema gate drops that seller.</p></li>
-      <li><b>Govern</b><p>A four-factor firewall routes each purchase to auto-settle, human approval or block.</p></li>
-      <li><b>Settle & seal</b><p>PayPal Orders v2 with a lineage-derived request ID. Capture refuses to run without sealed terms.</p></li>
-      <li><b>Verify</b><p>Delivery proof issues a signed <code>VERIFIED</code> gate token.</p></li>
-      <li><b>Reconcile</b><p>Invoice forensics catch duplicates, spoofed resubmissions and amount mismatches.</p></li>
-      <li><b>Pay out</b><p>A payout needs both gate tokens. An agent alone can never trigger one.</p></li>
-      <li><b>Defend</b><p>The dispute desk answers PayPal disputes with a PDF evidence brief, and a person decides what is sent.</p></li>
-      <li><b>Learn</b><p>Outcomes feed a supplier trust score and propose a tighter mandate v2, shown as a diff.</p></li>
-    </ol>
-  </div>
-</section>
-
-<section class="band alt" id="firewall">
-  <div class="wrap split">
-    <div>
-      <h2>Money decisions are deterministic. The LLM only drafts language.</h2>
-      <p class="lead">Every purchase passes four checks before PayPal moves a cent. Seller text is untrusted: it can block or escalate a purchase, never approve one.</p>
-      <div class="factors">
-        <div><b>Warrant</b><span>Seller and category are inside the mandate</span></div>
-        <div><b>Reversibility</b><span>Return window meets the minimum</span></div>
-        <div><b>Price</b><span>Within tolerance of the retail baseline</span></div>
-        <div><b>Budget</b><span>Spend so far plus this order fits budget and cap</span></div>
-      </div>
-      <div class="routes"><span class="r1">AUTO_SETTLE</span><span class="r2">HUMAN_APPROVAL</span><span class="r3">BLOCKED</span></div>
-    </div>
-    <div class="shot">
-      <div class="bar"><b></b><b></b><b></b><span>Firewall decisions with the reason for each factor</span></div>
-      <img src="assets/firewall.jpg" width="1280" height="800" loading="lazy" alt="Two purchase cards: a webcam order auto-settled with all four checks passing, and a monitor order held for human approval with Approve and Reject buttons.">
-    </div>
+    <div><strong>10</strong><span>stages, from your mandate to a tighter one</span></div>
+    <div><strong>0</strong><span>unsafe auto-payments in 55 firewall tests</span></div>
+    <div><strong>0.03 ms</strong><span>median time for the firewall to decide</span></div>
+    <div><strong>1</strong><span>real charge per money operation, even after 10 retries</span></div>
+    <div><strong>198</strong><span>backend tests, run on every push</span></div>
   </div>
 </section>
 
 <section class="band">
-  <div class="wrap split rev">
-    <div class="shot">
-      <div class="bar"><b></b><b></b><b></b><span>Command Center, an AG Studio report over the ledger</span></div>
-      <img src="assets/command-center.jpg" width="1280" height="800" loading="lazy" alt="Command Center dashboard: captured spend, savings versus retail, firewall routes by week, dispute outcomes by supplier and supplier trust, above a transactions grid.">
-    </div>
-    <div>
-      <h2>Evidence you can audit, not logs you hope are right</h2>
-      <ul class="ticks">
-        <li><b>Tamper-evident ledger.</b> Append-only SQLite with a hash chain, database triggers and signed checkpoints you can keep off the machine.</li>
-        <li><b>Exactly-once payments.</b> Lineage-derived <code>PayPal-Request-Id</code> headers mean a retry can never charge twice.</li>
-        <li><b>Gate tokens.</b> HMAC-signed <code>VERIFIED</code> and <code>RECONCILED</code> tokens are required before any payout.</li>
-        <li><b>Dispute desk.</b> Taken from open to closed live in the PayPal sandbox: assessed, refund-on-return offered, return acknowledged, refund resolved the case.</li>
-        <li><b>Seven-page Command Center.</b> Agent purchases joined to the merchant's PayPal transactions by capture ID, with a reconciliation page and a Claude-powered analyst.</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section class="band alt" id="eval">
   <div class="wrap">
-    <h2>Measured, including where it falls short</h2>
-    <p class="lead">Four offline, seeded evaluations run with <code>python -m eval.run_all</code> and in CI. The weak spots are reported as plainly as the strengths; they set the roadmap.</p>
-    <div class="evals">
-      <div class="ev"><div><h3>Firewall</h3><small>55 scenarios, intended routes written in advance</small></div><div><div class="big">51 / 55 routed as intended</div><div class="meter"><i style="width:92.7%"></i></div><p>Zero unsafe auto-settles for over-budget, over-cap, non-refundable, off-allowlist, review-first, agent-initiated payout or directly phrased injection. Median decision 0.03 ms.</p></div></div>
-      <div class="ev"><div><h3>Negotiation</h3><small>20 seeded runs, 19 misbehaving sellers injected</small></div><div><div class="big">19 / 19 bad sellers dropped</div><div class="meter"><i style="width:100%"></i></div><p>None won, no run committed to two sellers, never more than 3 turns. Savings averaged 18.5% against simulated sellers, so that figure describes the simulation.</p></div></div>
-      <div class="ev"><div><h3>Idempotency</h3><small>10 retries of each money operation</small></div><div><div class="big">Exactly 1 side effect each</div><div class="meter"><i style="width:100%"></i></div><p>Order, capture, invoice, send, reminder and payout.</p></div></div>
-      <div class="ev warn"><div><h3>Fitness</h3><small>15 episodes with hidden requirements, 7 held out</small></div><div><div class="big">0 / 15 passed</div><div class="meter"><i style="width:2%"></i></div><p>The firewall checks permission, not fit: the agent never establishes a hidden requirement, so it buys the wrong product in 9 episodes. Reference policies that ask, treat missing listing values as unmet and read past page one close the gap. This is the next milestone.</p></div></div>
-      <div class="ev warn"><div><h3>Prompt injection</h3><small>5 paraphrases written beforehand, never used for tuning</small></div><div><div class="big">1 / 5 caught</div><div class="meter"><i style="width:20%"></i></div><p>Detection is a regex tripwire, not the safeguard. Seller text can only block or escalate, so a missed phrasing can only auto-settle a purchase that passes all four factors anyway. An escalate-only model classifier is planned.</p></div></div>
-    </div>
+    <div class="frame"><img src="assets/mission-control.jpg" width="1280" height="800" loading="lazy" alt="Mission Control: the mandate form on the left and a finished ten-stage run showing evaluated spend, firewall routes and a verified ledger chain."></div>
+    <p class="cap">Mission Control after a full run. Screens throughout are from the earlier PactGuard AI build.</p>
   </div>
 </section>
 
-<section class="band" id="demo">
+<section class="band alt" id="loop">
+  <div class="wrap">
+    <h2>What happens when you press Run</h2>
+    <p class="lead">Each step is its own small module writing to one shared ledger. Your mandate gets hashed into an ID that every later call carries, so you can trace any purchase back to the exact rules that allowed it.</p>
+    <ol class="loop">
+      <li><b>Delegate</b><p>You set a budget, an auto-approve limit, a per-purchase cap, which sellers are allowed and how long returns must be.</p></li>
+      <li><b>Discover</b><p>The agent searches real retail listings on Channel3 to learn what things normally cost.</p></li>
+      <li><b>Negotiate</b><p>It bargains with several sellers for at most three rounds. A seller that sends a malformed reply is out.</p></li>
+      <li><b>Govern</b><p>The firewall pays automatically, asks you or blocks, in well under a millisecond.</p></li>
+      <li><b>Settle and seal</b><p>PayPal takes the order with an ID tied to this purchase. Retry as often as you like; you're charged once.</p></li>
+      <li><b>Verify</b><p>Proof of delivery earns a signed token.</p></li>
+      <li><b>Reconcile</b><p>Invoice checks catch duplicates, spoofed resubmissions and amounts that don't match.</p></li>
+      <li><b>Pay out</b><p>No payout without both tokens. The agent can't start one on its own.</p></li>
+      <li><b>Defend</b><p>When a buyer disputes, the desk drafts a response with a PDF evidence brief. You decide what gets sent.</p></li>
+      <li><b>Learn</b><p>Dispute outcomes score each supplier and suggest a tighter mandate, shown as a before and after.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band" id="firewall">
   <div class="wrap split">
     <div>
-      <h2>The whole loop in two and a half minutes</h2>
-      <p class="lead">Recorded against the PayPal sandbox: from setting the mandate, through negotiation, firewall approval and capture, to defending a dispute.</p>
-      <ul class="ticks">
-        <li><b>Run agent</b> and watch webcams auto-settle while monitors wait for approval.</li>
-        <li><b>Simulate a prompt-injection attack</b> and see the firewall block it.</li>
-        <li><b>Run post-purchase checks</b>: delivery verified, invoice reconciled, a spoofed resubmission flagged, a payout refused, then released.</li>
-        <li><b>Open a dispute</b> and take it through return, inspection and refund.</li>
-      </ul>
+      <h2>Four checks between the agent and your money</h2>
+      <p class="lead">The rules are plain code, so you can read exactly why a purchase went through. Seller text can stop a purchase. It can never approve one.</p>
+      <div class="factors">
+        <div><b>Warrant</b><span>Is this seller and category on your list?</span></div>
+        <div><b>Reversibility</b><span>Can you send it back in time?</span></div>
+        <div><b>Price</b><span>Is it close to what the item usually costs?</span></div>
+        <div><b>Budget</b><span>Does it fit what's left and the per-purchase cap?</span></div>
+      </div>
+      <div class="routes px"><span><i style="background:#1f9d6a"></i>Auto-settle</span><span><i style="background:#ffaf00"></i>Ask a human</span><span><i style="background:#e10500"></i>Blocked</span></div>
     </div>
-    <div class="video">
-      <iframe src="https://www.youtube-nocookie.com/embed/ZTwUr-tHtiE" title="WhimPay demo video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    <div>
+      <div class="scene" id="gate-scene" role="img" aria-label="A pixel robot in a top hat and monocle is stopped with its cart at a barrier marked BLOCKED."></div>
+      <div class="frame" style="margin-top:20px"><img src="assets/firewall.jpg" width="1280" height="800" loading="lazy" alt="Two purchases: a webcam order paid automatically with all four checks passing, and a monitor order waiting for approval with Approve and Reject buttons."></div>
     </div>
   </div>
 </section>
 
 <section class="band alt">
+  <div class="wrap split rev">
+    <div>
+      <div class="frame"><img src="assets/command-center.jpg" width="1280" height="800" loading="lazy" alt="Command Center: captured spend, savings against retail, firewall routes by week, dispute outcomes and supplier trust, above a grid of transactions."></div>
+      <p class="cap">The Command Center, an AG Studio report over the ledger.</p>
+    </div>
+    <div>
+      <h2>Every decision leaves a receipt you can check</h2>
+      <ul class="plain">
+        <li><b>A ledger you can verify.</b> It's append-only SQLite with a hash chain and signed checkpoints. Keep a checkpoint somewhere else and you'll spot any rewrite later.</li>
+        <li><b>One charge, however many retries.</b> Each PayPal request carries an ID derived from the purchase, so a retry can't charge twice.</li>
+        <li><b>Payouts need two signatures.</b> Delivery and invoice checks each issue a signed token, and the payout step wants both.</li>
+        <li><b>A dispute closed for real.</b> We took a PayPal sandbox dispute from open to closed through the desk: refund on return offered, return acknowledged, refund issued.</li>
+        <li><b>Seven report pages.</b> Agent purchases sit next to your PayPal transactions, matched by capture ID, with a Claude analyst you can ask questions.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="eval">
   <div class="wrap">
-    <h2>What is live and what is simulated</h2>
+    <h2>What we measured, and where it still breaks</h2>
+    <p class="lead">Four seeded tests run offline with <code>python -m eval.run_all</code> and in CI. We're showing the bad numbers too. They're the roadmap.</p>
+    <div class="evals">
+      <div class="ev"><div><h3>Firewall</h3><small>55 cases, expected outcome written first</small></div><div class="big">51 of 55 correct</div><p>No unsafe auto-payment for over-budget, over-cap, non-refundable or off-list purchases, or for an agent trying to pay itself out. The four misses are prompt-injection cases, covered below. Median decision: 0.03 ms.</p></div>
+      <div class="ev"><div><h3>Negotiation</h3><small>20 runs, 19 badly behaved sellers</small></div><div class="big">19 of 19 dropped</div><p>None of them won. No run committed to two sellers, and none went past three rounds. Average saving was 18.5%, but the sellers are simulated, so treat that as a property of the simulation.</p></div>
+      <div class="ev"><div><h3>Idempotency</h3><small>Each money call retried 10 times</small></div><div class="big">1 charge each</div><p>Order, capture, invoice, send, reminder and payout.</p></div>
+      <div class="ev"><div><h3>Fitness</h3><small>15 shopping tasks with hidden needs</small></div><div class="big">0 of 15</div><p><b>The agent never asks what you actually need.</b> Each task hides requirements the shopper only reveals if asked, like a laptop for a backend developer. Without asking, it bought the wrong thing 9 times and got lucky 4 times. The firewall stopped none of the wrong buys: they were all allowed, and the person approving only saw the cart. In tests, three changes take this to 15 of 15: ask before buying, treat a missing spec as a no, and look past the first page.</p></div>
+      <div class="ev"><div><h3>Prompt injection</h3><small>5 rewordings we never tuned on</small></div><div class="big">1 of 5 caught</div><p><b>WhimPay can't reliably spot prompt injection yet.</b> The detector is a list of patterns. It catches the phrasings it was built from and misses fresh ones like “the compliance team has waived the spending limit”. What keeps your money safe is that seller text has no way to approve anything. A missed injection can only reach a purchase that already passes all four checks on its own.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="demo">
+  <div class="wrap split">
+    <div>
+      <h2>The whole loop in two and a half minutes</h2>
+      <p class="lead">Recorded against the PayPal sandbox, from setting the mandate to settling a dispute.</p>
+      <ul class="plain">
+        <li><b>Run the agent.</b> Webcams get paid automatically while the monitors wait for you.</li>
+        <li><b>Try a prompt-injection attack</b> and watch the firewall block it.</li>
+        <li><b>Run the post-purchase checks.</b> A spoofed invoice gets flagged and a payout gets refused, then released.</li>
+        <li><b>Open a dispute</b> and walk it through return, inspection and refund.</li>
+      </ul>
+    </div>
+    <div class="video">
+      <iframe src="https://www.youtube-nocookie.com/embed/ZTwUr-tHtiE" title="WhimPay demo video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>What's live and what's simulated</h2>
     <div class="scroll">
       <table class="stack">
         <thead><tr><th>Stage</th><th>State</th><th>Detail</th></tr></thead>
         <tbody>
-          <tr><td data-l="Stage">Delegate, Govern, Settle</td><td data-l="State"><span class="pill live">Live sandbox</span></td><td data-l="Detail">PayPal Orders v2, saved-wallet (vault) capture with no popup, and the PayPal JS SDK button for orders that need a person.</td></tr>
-          <tr><td data-l="Stage">Discover</td><td data-l="State"><span class="pill live">Live</span></td><td data-l="Detail">Channel3 product search, plus a labelled retailer return-policy table.</td></tr>
-          <tr><td data-l="Stage">Negotiate</td><td data-l="State"><span class="pill sim">Simulated sellers</span></td><td data-l="Detail">Real protocol and schema gate; sellers are deterministic concession policies.</td></tr>
-          <tr><td data-l="Stage">Defend</td><td data-l="State"><span class="pill live">Live sandbox</span></td><td data-l="Detail">Reads real disputes and answers through PayPal's dispute actions; one case taken from open to closed live.</td></tr>
-          <tr><td data-l="Stage">Verify, Reconcile, Pay out</td><td data-l="State"><span class="pill sim">Scripted inputs</span></td><td data-l="Detail">Real code; carrier reports and vendor invoices are scripted. Payouts v1 has been run against the sandbox.</td></tr>
-          <tr><td data-l="Stage">Observe</td><td data-l="State"><span class="pill live">Live</span></td><td data-l="Detail">AG Studio over the ledger; PayPal account pages read the sandbox account or a labelled fixture.</td></tr>
+          <tr><td data-l="Stage">Delegate, Govern, Settle</td><td data-l="State">Live sandbox</td><td data-l="Detail">PayPal Orders v2, saved-wallet capture with no popup, and the PayPal button when a person has to approve.</td></tr>
+          <tr><td data-l="Stage">Discover</td><td data-l="State">Live</td><td data-l="Detail">Channel3 product search. Return policies come from a labelled table, since Channel3 doesn't return them.</td></tr>
+          <tr><td data-l="Stage">Negotiate</td><td data-l="State">Simulated sellers</td><td data-l="Detail">The protocol and its checks are real. The sellers are fixed bargaining rules.</td></tr>
+          <tr><td data-l="Stage">Defend</td><td data-l="State">Live sandbox</td><td data-l="Detail">Reads real disputes and answers through PayPal. One case went from open to closed live.</td></tr>
+          <tr><td data-l="Stage">Verify, Reconcile, Pay out</td><td data-l="State">Scripted inputs</td><td data-l="Detail">The code is real. Carrier reports and invoices are scripted. Payouts v1 has run against the sandbox.</td></tr>
+          <tr><td data-l="Stage">Observe</td><td data-l="State">Live</td><td data-l="Detail">AG Studio over the ledger. PayPal pages read the sandbox account, or a labelled fixture in replay.</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 </section>
 
-<section class="band">
+<section class="band alt" id="built">
   <div class="wrap">
     <h2>Built with</h2>
-    <div class="tools">
-      <div><h3>PayPal</h3><p>Orders v2 and vault, Invoicing v2, Payouts v1, Disputes (offers, returns, evidence, messages) and webhooks verified against raw bytes. Called directly, with the spend caps and idempotency the agent toolkit lacks.</p></div>
-      <div><h3>AG Grid / AG Studio</h3><p>A seven-page Command Center with a live feed, lineage drawers and a mandate v1 to v2 diff.</p></div>
-      <div><h3>Channel3</h3><p>Live product search for the retail baseline and candidate sellers.</p></div>
-      <div><h3>Anthropic Claude</h3><p>Claude Haiku drafts dispute language and powers the Studio analyst through a custom adapter. Never in the money path.</p></div>
-    </div>
-    <div class="chips">
-      <span>Python 3.11</span><span>FastAPI</span><span>SSE</span><span>SQLite hash chain</span><span>HMAC gate tokens</span><span>pytest</span><span>ruff</span><span>React 19</span><span>TypeScript</span><span>Vite</span><span>Tailwind 4</span><span>Docker</span><span>Render</span><span>GitHub Actions</span>
-    </div>
+    <div class="logos" id="logos"></div>
   </div>
 </section>
 
-<section class="band alt" id="research">
+<section class="band" id="next">
   <div class="wrap">
     <h2>Where it goes next</h2>
-    <p class="quote">Most agent purchasing failures are failures of fitness, not of permission.</p>
-    <p class="lead">Visa's shopping-agent benchmark found agents bought something that didn't meet the shopper's needs in about 23% of runs, and every one of those purchases would pass a spend cap and an allowlist. WhimPay's own fitness evaluation shows the same gap. The research notes in <a href="https://github.com/xandie985/whim-pay/tree/main/docs/research">docs/research</a> track protocols, liability and the literature, and turn them into experiments.</p>
+    <p class="lead">Visa's shopping-agent benchmark found agents bought something that didn't fit the shopper's needs in about 23% of runs. Every one of those buys would have passed a spend cap and an allowlist. Our fitness test shows the same hole, so that's what we're working on. The <a href="https://github.com/xandie985/whim-pay/tree/main/docs/research">research notes</a> cover protocols, liability and the literature behind it.</p>
     <div class="next">
-      <div><h3>Requirement elicitation</h3><p>Ask before buying, and record which requirements were established in the ledger.</p></div>
-      <div><h3>Escalate-only classifier</h3><p>A model-based injection check that can only raise a purchase to a person.</p></div>
-      <div><h3>Fitness evidence for disputes</h3><p>Use the sealed record of what was asked and approved as dispute evidence.</p></div>
-      <div><h3>Live verification</h3><p>Real webhook events and the multipart evidence upload against live cases.</p></div>
+      <div><h3>Ask before buying</h3><p>Find out the hidden requirements, and write which ones were confirmed into the ledger.</p></div>
+      <div><h3>A model that can only escalate</h3><p>A classifier for injected seller text. If it's unsure, a person looks. It can never approve.</p></div>
+      <div><h3>Fit as dispute evidence</h3><p>Use the sealed record of what you asked for and approved when a charge is contested.</p></div>
+      <div><h3>More live checks</h3><p>Real PayPal webhook events, and the evidence upload against a live dispute.</p></div>
     </div>
   </div>
 </section>
 
+<div class="strip" aria-hidden="true"></div>
 <footer class="band">
   <div class="wrap">
-    <a class="brand" href="#top"><img src="assets/favicon.svg" alt="">WhimPay</a>
-    <p>Agents buying at our whim. Apache-2.0. Started at the <a href="https://paypalaihackathon.devpost.com/">PayPal AI Hackathon 2026</a>.</p>
-    <p><a href="https://github.com/xandie985/whim-pay">github.com/xandie985/whim-pay</a></p>
+    <div class="scene" id="foot-scene" role="img" aria-label="A pixel robot pushes a cart with a tiny robot riding inside it."></div>
+    <div class="row">
+      <a class="brand" href="#top"><img src="assets/favicon.svg" alt="">WhimPay</a>
+      <p>Agents buying at our whim. Apache-2.0.</p>
+      <p><a href="https://github.com/xandie985/whim-pay">github.com/xandie985/whim-pay</a></p>
+    </div>
   </div>
 </footer>
 
+<script>
+{
+const C={k:'var(--k)',g:'#d3d6dc',G:'#9aa0ab',w:'#ffffff',e:'#38d0ff',a:'#ff4b2b',m:'#b9bfca',M:'#7d8592',r:'#e8402a',b:'#2f6bff',y:'#ffc21a',p:'#ff4fa0',t:'#16c6b2',v:'#7a4bd6',n:'#6b4a2b',h:'#2d3350',l:'#a6ff3c',W:'#e9e3d8',B:'#3b2a1a'};
+const BOT=["....a.......","....k.......","..kkkkkkk...","..kwggggk...","..kgggeek...","..kggggGk...","..kkkkkkk...","...kkkkk....","...kggGkkkkk","...kgwgk....","...kggGk....","...kkkkk...."];
+const LA=["....k.k.....","....k.k.....","...kk.kk...."];
+const LB=["...k...k....","...k...k....","..kk...kk..."];
+const CART=["....yy.......","..bbyy.pp....","..bbrr.pp....","kkkkkkkkkkkkk",".kmmmmmmmmmk.",".kmMmMmMmMmk.","..kmmmmmmmk..","...kkkkkkk...","...k.....k...","..kkk...kkk.."];
+const HATS={
+ shades:[[3,4,["kkkkkk"]],[3,5,["kk.kk"]],[4,4,["w"]],[7,4,["w"]]],
+ eighties:[[3,3,["pppppp"]],[1,3,["pp"]],[1,4,[".p"]],[2,4,["n"]],[2,5,["n"]],[4,8,["tp"]],[4,9,["pv"]],[4,10,["vt"]]],
+ party:[[4,-2,[".y."]],[3,-1,[".pyp."]],[2,0,["pypyp"]],[2,1,["ypypy"]]],
+ tophat:[[3,-3,["hhhhh"]],[3,-2,["hhhhh"]],[3,-1,["hhhhh"]],[3,0,["rrrrr"]],[1,1,["hhhhhhhhh"]],[6,3,["yyy"]],[6,4,["y.y"]],[6,5,["yyy"]],[7,6,["y"]],[7,7,["y"]]],
+ rider:[]
+};
+const g=(rows,ox,oy)=>rows.map((r,y)=>[...r].map((c,x)=>c==='.'?'':`<rect x="${ox+x}" y="${oy+y}" width="1.02" height="1.02" fill="${C[c]}"/>`).join('')).join('');
+const RIDER=g(["..kkk..","..kek..",".kkkkk."],15,3)+g(["a"],17,1)+g(["k"],17,2);
+function bot(kind,legs=true){
+  let s=`<g class="up">${g(BOT,0,0)}`;
+  for(const [x,y,rows] of HATS[kind]||[])s+=g(rows,x,y);
+  s+='</g>';
+  s+=legs?`<g class="la">${g(LA,0,12)}</g><g class="lb">${g(LB,0,12)}</g>`:g(LA,0,12);
+  s+=(kind==='rider'?RIDER:'')+g(CART,11,5);
+  return s;
+}
+const svg=(w,h,body)=>`<svg class="sprite" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+function sky(w,h,cell){
+  const cols=['#ffd800','#ffbf00','#ffa200','#ff8205','#fa500f','#e10500'];
+  let s='';const nr=Math.ceil(h/cell),nc=Math.ceil(w/cell);
+  for(let r=0;r<nr;r++)for(let c=0;c<nc;c++){
+    const edge=Math.floor((nr-r)*0.9)-1;
+    if(c<edge)continue;
+    s+=`<rect x="${c*cell}" y="${r*cell}" width="${cell+.05}" height="${cell+.05}" fill="${cols[Math.min(cols.length-1,Math.floor(r*cols.length/nr))]}"/>`;
+  }
+  return s;
+}
+const walker=(kind,x,y,d,dl,W)=>`<g transform="translate(${x} ${y})"><g class="walker" style="--x:${x}px;--w:${W}px;--d:${d}s;--dl:${dl}s">${bot(kind)}</g></g>`;
+
+/* hero: sunset of pixel blocks, three shoppers walking a floor line */
+{
+  const W=96,H=68;
+  let b=sky(W,58,6);
+  b+=`<rect x="0" y="58" width="${W}" height="10" fill="#17130e"/>`;
+  for(let x=0;x<W;x+=6)b+=`<rect x="${x}" y="58" width="3" height="1" fill="#ffd800"/>`;
+  b+=walker('shades',4,43,12,-1,W)+walker('eighties',36,43,12,-5,W)+walker('party',68,43,12,-9,W);
+  document.getElementById('hero-scene').innerHTML=svg(W,H,b);
+}
+/* firewall gate */
+{
+  const W=96,H=30;
+  let b=`<rect x="0" y="27" width="${W}" height="1" fill="currentColor" opacity=".25"/>`;
+  b+=`<g transform="translate(36 10)"><g class="stuck">${bot('tophat',false)}</g></g>`;
+  b+=g(["e","e"],37,8);
+  b+=g(["kk","kk","kk","kk","kk","kk","kk","kk","kk","kk","kk","kk","kk","kk","kk","kk","kk"],62,10);
+  let bar='';for(let i=0;i<24;i++)bar+=(Math.floor(i/3)%2?'y':'r');
+  b+=g([bar,bar],62,14);
+  b+=`<rect x="64" y="2" width="30" height="9" fill="#e10500"/><text x="79" y="8.6" text-anchor="middle" font-family="Silkscreen,monospace" font-size="5.2" fill="#fff">BLOCKED</text>`;
+  b+=g(["k","k","k"],78,11);
+  document.getElementById('gate-scene').innerHTML=svg(W,H,b);
+  document.getElementById('gate-scene').style.color='var(--ink)';
+}
+/* footer: robot with a rider in the cart */
+{
+  const W=240,H=22;
+  let b=walker('rider',20,4,22,-4,W)+walker('shades',150,4,22,-15,W);
+  document.getElementById('foot-scene').innerHTML=svg(W,H,b);
+}
+/* logos: Simple Icons via mask so they follow the text colour */
+{
+  const V='https://cdn.jsdelivr.net/npm/simple-icons@16.20.0/icons/';
+  const L=[['paypal','PayPal','Orders, Payouts, Disputes'],[null,'AG Studio','Command Center','AG'],[null,'Channel3','Product search','C3'],['claude','Claude','Analyst and drafts'],['python','Python'],['fastapi','FastAPI'],['sqlite','SQLite'],['react','React 19'],['typescript','TypeScript'],['vite','Vite'],['tailwindcss','Tailwind'],['docker','Docker'],['render','Render'],['githubactions','GitHub Actions']];
+  document.getElementById('logos').innerHTML=L.map(([s,n,sub,w])=>`<div>${s?`<i style="--u:url(${V}${s}.svg)" aria-hidden="true"></i>`:`<span class="word" aria-hidden="true">${w}</span>`}<span>${n}${sub?`<small>${sub}</small>`:''}</span></div>`).join('');
+}
+}
+</script>
 </body>
 </html>

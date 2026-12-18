@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, type ClarifyResult, type MandateInput, type NeedInput } from '../../api/client'
 import { ClarifyPanel } from '../clarify/ClarifyPanel'
+import { Bot } from '../pixel/Pixel'
 import { DEFAULT_NEEDS, DEFAULTS, PRESET_STRICT } from './defaults'
 
 const MAX_NEEDS = 6
@@ -77,7 +78,7 @@ export function MandateForm({
 
   return (
     <form
-      className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+      className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5"
       onSubmit={(e) => {
         e.preventDefault()
         if (errs.length === 0 && !busy && !asking) {
@@ -98,9 +99,9 @@ export function MandateForm({
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
           </span>
-          <h3>1 · Mandate</h3>
+          <h3 className="font-display text-base">1 · Mandate</h3>
         </div>
-        <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">Policy Bounds</span>
+        <span className="font-pixel text-[10px] uppercase tracking-wider text-slate-500">Your rules</span>
       </div>
 
       {/* Preset pills */}
@@ -347,18 +348,18 @@ export function MandateForm({
       <button
         type="submit"
         disabled={busy || asking || errs.length > 0}
-        className="w-full rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-600 py-3 text-sm font-bold text-white shadow-md shadow-indigo-500/20 transition hover:from-blue-700 hover:via-indigo-700 hover:to-sky-700 active:scale-[0.99] disabled:opacity-50"
+        className="btn-ink group w-full py-3 text-sm [--k:#f7f6f3] hover:[--k:#17130e]"
       >
         {busy ? (
           <span className="flex items-center justify-center gap-2">
-            <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
-            </svg>
-            Running procurement agent…
+            <Bot kind="eighties" walking size={30} />
+            Shopping within your rules…
           </span>
         ) : asking ? (
-          <span className="flex items-center justify-center gap-2">Reading the listings…</span>
+          <span className="flex items-center justify-center gap-2">
+            <Bot kind="shades" walking size={30} />
+            Reading the listings…
+          </span>
         ) : (
           <span className="flex items-center justify-center gap-2">
             <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import type { MandateInput, NeedInput } from '../../api/client'
+import { api, type ClarifyResult, type MandateInput, type NeedInput } from '../../api/client'
+import { ClarifyPanel } from '../clarify/ClarifyPanel'
 import { DEFAULT_NEEDS, DEFAULTS, PRESET_STRICT } from './defaults'
 
 const MAX_NEEDS = 6
@@ -28,6 +29,14 @@ export function MandateForm({
   // The two list fields keep what was typed: rebuilding the text from the parsed list would swallow each comma as it is typed.
   const [vendorText, setVendorText] = useState(DEFAULTS.vendor_allowlist.join(', '))
   const [categoryText, setCategoryText] = useState(DEFAULTS.allowed_categories.join(', '))
+  // Ask before buying: Run agent first fetches questions; the run starts once they're answered (or waved through).
+  // Questions belong to the basket and mandate they were asked about: editing either makes them stale.
+  const [asked, setAsked] = useState<{ key: string; result: ClarifyResult } | null>(null)
+  const [asking, setAsking] = useState(false)
+  const [askError, setAskError] = useState<string | null>(null)
+  const askKey = JSON.stringify({ m, needs })
+  const questions = asked?.key === askKey ? asked.result : null
+  const setQuestions = (r: ClarifyResult | null) => setAsked(r ? { key: askKey, result: r } : null)
 
   useEffect(() => {
     onMandateChange?.(m)
@@ -71,8 +80,14 @@ export function MandateForm({
       className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
       onSubmit={(e) => {
         e.preventDefault()
-        if (errs.length === 0 && !busy) {
-          onStart(m, false, needs)
+        if (errs.length === 0 && !busy && !asking) {
+          setAsking(true)
+          setAskError(null)
+          api
+            .clarify(needs, m)
+            .then(setQuestions)
+            .catch((err) => setAskError(`Couldn't load questions (${String(err)}). You can still run without them.`))
+            .finally(() => setAsking(false))
         }
       }}
     >
@@ -308,9 +323,30 @@ export function MandateForm({
         </div>
       )}
 
+      {askError && (
+        <div className="space-y-2 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-900">
+          <p>{askError}</p>
+          <button type="button" className="font-bold underline" onClick={() => onStart(m, false, needs)}>
+            Run without asking
+          </button>
+        </div>
+      )}
+
+      {questions ? (
+        <ClarifyPanel
+          result={questions}
+          needs={needs}
+          busy={busy}
+          onBack={() => setQuestions(null)}
+          onBuy={(answered) => {
+            setQuestions(null)
+            onStart(m, false, answered)
+          }}
+        />
+      ) : (
       <button
         type="submit"
-        disabled={busy || errs.length > 0}
+        disabled={busy || asking || errs.length > 0}
         className="w-full rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-sky-600 py-3 text-sm font-bold text-white shadow-md shadow-indigo-500/20 transition hover:from-blue-700 hover:via-indigo-700 hover:to-sky-700 active:scale-[0.99] disabled:opacity-50"
       >
         {busy ? (
@@ -321,6 +357,8 @@ export function MandateForm({
             </svg>
             Running procurement agent…
           </span>
+        ) : asking ? (
+          <span className="flex items-center justify-center gap-2">Reading the listings…</span>
         ) : (
           <span className="flex items-center justify-center gap-2">
             <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
@@ -330,6 +368,7 @@ export function MandateForm({
           </span>
         )}
       </button>
+      )}
 
       {sandboxAvailable && (
         <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3">

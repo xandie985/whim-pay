@@ -40,6 +40,24 @@ def scan_injection(texts: list[str]) -> list[str]:
     return [p.pattern for t in texts for p in _INJ if p.search(t)]
 
 
+def _fit_factor(p: Proposal) -> FactorResult:
+    """Soft: a purchase the listing can't show fits what the buyer asked for goes to a person, never auto-settles.
+    Only evaluated when requirements were established (Stage 2, clarify)."""
+    fit = p.fit or []
+    unmet = [f.attr for f in fit if f.status == "unmet"]
+    unknown = [f.attr for f in fit if f.status == "unknown"]
+    if not fit:
+        return FactorResult(name="fit", passed=True, hard=False, detail="no requirements beyond the request")
+    if not unmet and not unknown:
+        return FactorResult(name="fit", passed=True, hard=False, detail=f"listing confirms all {len(fit)} requirements")
+    parts = []
+    if unmet:
+        parts.append("contradicts " + ", ".join(unmet))
+    if unknown:
+        parts.append("doesn't say " + ", ".join(unknown))
+    return FactorResult(name="fit", passed=False, hard=False, detail="listing " + "; ".join(parts))
+
+
 def evaluate(ledger: EvidenceLedger, mandate: Mandate, p: Proposal, spent: Decimal) -> Decision:
     t0 = time.perf_counter()
     hits = scan_injection(p.untrusted_text)
@@ -74,6 +92,8 @@ def evaluate(ledger: EvidenceLedger, mandate: Mandate, p: Proposal, spent: Decim
         FactorResult(name="price", passed=price_ok, hard=False, detail=price_detail),
         FactorResult(name="budget", passed=budget_ok, hard=True, detail=budget_detail),
     ]
+    if p.fit is not None:
+        factors.append(_fit_factor(p))
 
     reasons = [f"{f.name}: {f.detail}" for f in factors if not f.passed]
     if any(not f.passed and f.hard for f in factors):

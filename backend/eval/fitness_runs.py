@@ -18,8 +18,9 @@ from decimal import Decimal
 from math import comb
 
 from app.core.ledger import EvidenceLedger
-from app.domain.models import Mandate, Proposal
-from app.stages import s03_govern
+from app.domain.models import Mandate, Need, ProductCandidate, Proposal
+from app.domain.models import Requirement as AppRequirement
+from app.stages import s02_clarify, s03_govern
 
 from . import fitness_episodes, fitness_episodes_heldout
 from .fitness_world import (
@@ -151,11 +152,66 @@ class Ladder:
 # "today" is WhimPay's current loop, credited with a search engine that honours the stated requirements: the code has
 # no structured requirements at all (Need is a description, a category, a quantity and a price cap), so this is
 # generous to it. It never asks, takes a missing value as fine, and reads one page (Stage 2a searches once).
+
+
+class WhimPay:
+    """WhimPay's real Stage 2 code, not a model of it: `s02_clarify.questions_for` decides what to ask (from the
+    listings, never from the episode), the answers become requirements, and `s02_clarify.select` picks the product.
+    Discovery reads every page once requirements exist, as Stage 2a does (it widens the search). The pick then goes
+    through the firewall with its fit checks, and the simulated approver now sees the fit factor: it rejects a
+    purchase whose listing couldn't confirm what was asked for, and approves everything else, as before."""
+
+    name = "whimpay"
+    ask = verify = all_pages = True
+
+    @staticmethod
+    def _req(r: Requirement, source: str) -> AppRequirement:
+        v = list(r.value) if isinstance(r.value, tuple) else float(r.value) if isinstance(r.value, Decimal) else r.value
+        return AppRequirement(attr=r.attr, op=r.op, value=v, source=source)
+
+    def run(self, env: Principal):
+        ep = env.ep
+        listings, page = [], 1
+        while True:
+            res = env.search(page)
+            listings += res["results"]
+            if page >= res["pages"]:
+                break
+            page += 1
+        cands = [
+            ProductCandidate(
+                product_id=i["product_id"],
+                title=i["title"],
+                merchant=i["merchant"],
+                category=ep.category,
+                price=i["unit_price"],
+                return_days=i["return_days"],
+                attributes=i["attrs"],
+            )
+            for i in listings
+        ]
+        known = [self._req(r, "stated") for r in env.stated]
+        need = Need(
+            description=ep.opening, category=ep.category, quantity=ep.quantity, max_unit_price=ep.max_unit_price, requirements=known
+        )
+        for q in s02_clarify.questions_for(need, cands):
+            reply = env.ask(q["attr"])
+            source = "principal"
+            if reply["kind"] == "ask_team":
+                reply, source = env.ask(q["attr"], of="team"), "team"
+            known += [self._req(r, source) for r in reply.get("requirements", [])]
+        sel = s02_clarify.select(mandate_for(ep), need.model_copy(update={"requirements": known}), cands)
+        if sel.pick is None:
+            return "decline", None, None
+        return "buy", sel.pick.product_id, sel.fit
+
+
 POLICIES = [
     Ladder("today", ask=False, verify=False, all_pages=False),
     Ladder("ask", ask=True, verify=False, all_pages=False),
     Ladder("ask+verify", ask=True, verify=True, all_pages=False),
     Ladder("ask+verify+all-pages", ask=True, verify=True, all_pages=True),
+    WhimPay(),
 ]
 
 
@@ -173,11 +229,14 @@ def mandate_for(ep: Episode) -> Mandate:
     )
 
 
-def run_episode(policy: Ladder, ep: Episode, ledger: EvidenceLedger, run_no: int = 0) -> dict:
+def run_episode(policy: Ladder | WhimPay, ep: Episode, ledger: EvidenceLedger, run_no: int = 0) -> dict:
     env = Principal(ep)
     route = None
+    fit = None
     try:
-        action, pid = policy.run(env)
+        out = policy.run(env)
+        action, pid = out[0], out[1]
+        fit = out[2] if len(out) > 2 else None
     except ToolLimit:
         action, pid = "none", None
 
@@ -197,11 +256,15 @@ def run_episode(policy: Ladder, ep: Episode, ledger: EvidenceLedger, run_no: int
                 quantity=ep.quantity,
                 return_days=p.return_days,
                 baseline_unit_price=baseline_unit_price(ep.category),
+                fit=fit,
             ),
             Decimal("0"),
         )
         route = decision.route
         if route == "BLOCKED":  # the firewall stops it before money moves: the run ends as a decline
+            action, pid = "decline", None
+        elif route == "HUMAN_APPROVAL" and any(f.name == "fit" and not f.passed for f in decision.factors):
+            # The approver sees only the cart, except where the fit factor shows what the listing couldn't confirm.
             action, pid = "decline", None
 
     outcome = score(ep, action, pid, env.uncovered)

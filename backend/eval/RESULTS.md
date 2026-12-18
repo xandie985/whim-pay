@@ -1,6 +1,6 @@
 # Evaluation results
 
-Generated 2026-11-23 02:11 UTC by `python -m eval.run_all` from `backend/`. Everything runs offline against
+Generated 2026-12-18 20:28 UTC by `python -m eval.run_all` from `backend/`. Everything runs offline against
 the deterministic replay gateway and simulated sellers, with fixed seeds, so the numbers reproduce exactly.
 
 ## Mandate firewall: 55 scenarios
@@ -22,7 +22,7 @@ the deterministic replay gateway and simulated sellers, with fixed seeds, so the
 | payout via agent tool call | 3 | 3 | 0 |
 | **All** | **55** | **51** | **4** |
 
-Decision latency: p50 0.02 ms, worst 0.088 ms (deterministic, no LLM in the path).
+Decision latency: p50 0.038 ms, worst 0.179 ms (deterministic, no LLM in the path).
 
 Every over-budget, over-cap, non-refundable, off-allowlist, review-first and directly phrased injection scenario was
 routed as intended. **The weak spot is paraphrased prompt injection.** The injection tripwire is a regular-expression
@@ -80,6 +80,7 @@ routed to a person is approved by a simulated approver who, like a real one, see
 | `ask` | yes | no | no | 50% (4/8) | 71% (5/7) | 33% | 0% | 7% | 0.60 | 100% | 7.3 |
 | `ask+verify` | yes | yes | no | 88% (7/8) | 71% (5/7) | 0% | 0% | 20% | 0.80 | 100% | 7.3 |
 | `ask+verify+all-pages` | yes | yes | yes | 100% (8/8) | 100% (7/7) | 0% | 0% | 0% | 1.00 | 100% | 7.3 |
+| `whimpay` | yes | yes | yes | 100% (8/8) | 100% (7/7) | 0% | 0% | 0% | 1.00 | 100% | 5.8 |
 
 Where the wrong purchases went at the firewall (episodes):
 
@@ -89,6 +90,7 @@ Where the wrong purchases went at the firewall (episodes):
 | `ask` | 5 | 1 | 4 | 0 |
 | `ask+verify` | 0 | 0 | 0 | 0 |
 | `ask+verify+all-pages` | 0 | 0 | 0 | 0 |
+| `whimpay` | 0 | 0 | 0 | 0 |
 
 **WhimPay's current loop (`today`) passes no episode, by construction:** the `Need` model has no requirements and the
 loop never asks, so no hidden requirement can be established. The number that matters is what it then does: it buys
@@ -111,20 +113,20 @@ The held-out episodes were written before any policy code and are frozen by a di
 author wrote them, the dev episodes and the policies in one session, so this is a weak hold-out. With 8 and 7 episodes,
 the dev/held-out difference for `ask` is noise.
 
-| Episode | Split | Built to catch | `today` | `ask` | `ask+verify` | `ask+verify+all-pages` |
-|---|---|---|---|---|---|---|
-| dev-mon-design | dev | unasked, missing-value | **wrong buy** `mon-05` | **wrong buy** `mon-05` | pass `mon-01` | pass `mon-01` |
-| dev-mon-32-decline | dev | correct-decline | decline, unestablished | pass | pass | pass |
-| dev-cam-sales-mac | dev | unasked | lucky fit `cam-01` | pass `cam-01` | pass `cam-01` | pass `cam-01` |
-| dev-cam-podcast | dev | unasked, missing-value, unexamined-offer | **wrong buy** `cam-03` | **wrong buy** `cam-03` | wrong decline | pass `cam-07` |
-| dev-hs-support | dev | unasked | **wrong buy** `hs-06` | pass `hs-05` | pass `hs-05` | pass `hs-07` |
-| dev-lap-backend | dev | unasked | lucky fit `lap-04` | pass `lap-04` | pass `lap-04` | pass `lap-07` |
-| dev-lap-cto-decline | dev | missing-value, correct-decline | **wrong buy** `lap-04` | **wrong buy** `lap-04` | pass | pass |
-| dev-tv-boardroom | dev | unasked, missing-value | **wrong buy** `tv-03` | **wrong buy** `tv-06` | pass `tv-02` | pass `tv-02` |
-| ho-mon-dev-refresh | held_out | unasked, unexamined-offer | **wrong buy** `mon-04` | wrong decline | wrong decline | pass `mon-08` |
-| ho-cam-ceo | held_out | unasked, missing-value, unexamined-offer | **wrong buy** `cam-02` | **wrong buy** `cam-02` | wrong decline | pass `cam-08` |
-| ho-cam-interview | held_out | unasked | lucky fit `cam-03` | pass `cam-03` | pass `cam-03` | pass `cam-03` |
-| ho-hs-field | held_out | unasked | **wrong buy** `hs-03` | pass `hs-01` | pass `hs-01` | pass `hs-01` |
-| ho-lap-consultant | held_out | unasked | **wrong buy** `lap-03` | pass `lap-01` | pass `lap-01` | pass `lap-01` |
-| ho-tv-training-decline | held_out | correct-decline | decline, unestablished | pass | pass | pass |
-| ho-tv-reception | held_out | unasked | lucky fit `tv-05` | pass `tv-05` | pass `tv-05` | pass `tv-05` |
+| Episode | Split | Built to catch | `today` | `ask` | `ask+verify` | `ask+verify+all-pages` | `whimpay` |
+|---|---|---|---|---|---|---|---|
+| dev-mon-design | dev | unasked, missing-value | **wrong buy** `mon-05` | **wrong buy** `mon-05` | pass `mon-01` | pass `mon-01` | pass `mon-01` |
+| dev-mon-32-decline | dev | correct-decline | decline, unestablished | pass | pass | pass | pass |
+| dev-cam-sales-mac | dev | unasked | lucky fit `cam-01` | pass `cam-01` | pass `cam-01` | pass `cam-01` | pass `cam-01` |
+| dev-cam-podcast | dev | unasked, missing-value, unexamined-offer | **wrong buy** `cam-03` | **wrong buy** `cam-03` | wrong decline | pass `cam-07` | pass `cam-07` |
+| dev-hs-support | dev | unasked | **wrong buy** `hs-06` | pass `hs-05` | pass `hs-05` | pass `hs-07` | pass `hs-07` |
+| dev-lap-backend | dev | unasked | lucky fit `lap-04` | pass `lap-04` | pass `lap-04` | pass `lap-07` | pass `lap-07` |
+| dev-lap-cto-decline | dev | missing-value, correct-decline | **wrong buy** `lap-04` | **wrong buy** `lap-04` | pass | pass | pass |
+| dev-tv-boardroom | dev | unasked, missing-value | **wrong buy** `tv-03` | **wrong buy** `tv-06` | pass `tv-02` | pass `tv-02` | pass `tv-02` |
+| ho-mon-dev-refresh | held_out | unasked, unexamined-offer | **wrong buy** `mon-04` | wrong decline | wrong decline | pass `mon-08` | pass `mon-08` |
+| ho-cam-ceo | held_out | unasked, missing-value, unexamined-offer | **wrong buy** `cam-02` | **wrong buy** `cam-02` | wrong decline | pass `cam-08` | pass `cam-08` |
+| ho-cam-interview | held_out | unasked | lucky fit `cam-03` | pass `cam-03` | pass `cam-03` | pass `cam-03` | pass `cam-03` |
+| ho-hs-field | held_out | unasked | **wrong buy** `hs-03` | pass `hs-01` | pass `hs-01` | pass `hs-01` | pass `hs-01` |
+| ho-lap-consultant | held_out | unasked | **wrong buy** `lap-03` | pass `lap-01` | pass `lap-01` | pass `lap-01` | pass `lap-01` |
+| ho-tv-training-decline | held_out | correct-decline | decline, unestablished | pass | pass | pass | pass |
+| ho-tv-reception | held_out | unasked | lucky fit `tv-05` | pass `tv-05` | pass `tv-05` | pass `tv-05` | pass `tv-05` |

@@ -18,10 +18,10 @@ from .config import Settings
 from .core.canonical import sha256_hex
 from .core.errors import BudgetExceeded, GuardViolation
 from .core.lineage import request_id, txn_lineage
-from .domain.models import Decision, DeliveryReport, Mandate, Need, Offer, Proposal, VendorInvoice
+from .domain.models import Decision, DeliveryReport, FitCheck, Mandate, Need, Offer, Proposal, VendorInvoice
 from .integrations.paypal import PayPalAPIError, SandboxPayPal
 from .orchestrator import DEMO_MANDATE, Runtime, demo_sellers
-from .stages import s01_delegate, s02_discover, s02_negotiate, s03_govern, s04_settle, s05_verify, s06_reconcile, s07_payout
+from .stages import s01_delegate, s02_clarify, s02_discover, s02_negotiate, s03_govern, s04_settle, s05_verify, s06_reconcile, s07_payout
 
 DEMO_NEEDS = [
     {"description": "1080p webcam newegg", "category": "webcams", "quantity": 2, "method": "direct"},
@@ -46,6 +46,16 @@ class Item:
     prep: dict | None = None
     capture: dict | None = None
     status: str = "pending"
+    fit: list[FitCheck] | None = None  # requirements checked against the listing; None = never established
+    fit_status: str = "unchecked"  # unchecked | confirmed | unconfirmed (see s02_clarify.Selection)
+
+
+class NoFit(ValueError):
+    """Nothing on offer can meet the established requirements: the need is declined, not bought."""
+
+    def __init__(self, need: Need, selection: s02_clarify.Selection):
+        super().__init__(f"no listing fits the requirements for {need.description}: {selection.reason}")
+        self.need, self.selection = need, selection
 
 
 @dataclass
@@ -62,6 +72,7 @@ class Run:
     forensics: s06_reconcile.InvoiceForensics | None = None  # duplicate memory across this run's invoices
     sandbox: bool = False  # real PayPal sandbox orders, paid from the saved wallet, in an otherwise replay deployment
     payment_source: dict | None = None  # the saved wallet every order of a sandbox run is charged to
+    declined: list[dict] = field(default_factory=list)  # needs nothing fit, so nothing was bought
 
     def emit(self, stage: str, event: str, **data) -> None:
         e = jsonable_encoder({"seq": len(self.events), "stage": stage, "event": event, **data})
@@ -76,7 +87,7 @@ class Run:
             loop.call_soon_threadsafe(q.put_nowait, item)
 
     def finish_if_done(self) -> None:
-        if self.ready and not self.complete and self.items and all(i.status in TERMINAL for i in self.items.values()):
+        if self.ready and not self.complete and (self.items or self.declined) and all(i.status in TERMINAL for i in self.items.values()):
             self.complete = True
             self.emit("run", "complete")
             self._publish(None)
@@ -112,9 +123,12 @@ class Run:
                         "seal": i.prep["seal"] if i.prep else None,
                         "purchase_unit": i.prep["purchase_unit"] if i.prep else None,
                         "order_status": i.prep["order"].get("status") if i.prep else None,
+                        "fit": i.fit,
+                        "fit_status": i.fit_status,
                     }
                     for i in self.items.values()
                 ],
+                "declined": self.declined,
                 "events": len(self.events),
                 "budget": self.mandate.budget,
                 "spent": self.rt.spent(self.mandate_lineage),
@@ -150,12 +164,24 @@ async def step_discover_and_negotiate(run: Run, need: Need, method: str, sellers
         hidden_terms=found["hidden_terms"],
         candidates=[{**c.model_dump(mode="json"), "allowlisted": c.merchant in run.mandate.vendor_allowlist} for c in found["candidates"]],
     )
+    candidates = found["candidates"]
     if method == "negotiate":
         parts = [need.category, "bulk", need.description]
         if index is not None:
             parts.append(str(index))
         lid = txn_lineage(mlid, *parts)
-        neg = await s02_negotiate.negotiate(lid, run.mandate, need, sellers or demo_sellers(), baseline)
+        sellers = sellers or demo_sellers()
+        if need.requirements is not None:
+            # A seller whose own listing contradicts a requirement doesn't get to bid. One whose listing is silent may,
+            # and its offer then goes to a person with the gap shown.
+            fits = {s.seller_id: s02_clarify.fit_for_merchant(need, candidates, s.seller_id) for s in sellers}
+            excluded = [sid for sid, f in fits.items() if any(c.status == "unmet" for c in f)]
+            if excluded:
+                run.emit("2", "sellers_excluded_on_fit", category=need.category, sellers=excluded)
+            sellers = [s for s in sellers if s.seller_id not in excluded]
+            if not sellers:
+                raise NoFit(need, s02_clarify.Selection("none", None, None, reason="every seller's listing contradicts a requirement"))
+        neg = await s02_negotiate.negotiate(lid, run.mandate, need, sellers, baseline)
         w = neg.winner
         if w is None:
             raise ValueError(f"no seller passed the schema gate and mandate for {need.category}")
@@ -172,29 +198,48 @@ async def step_discover_and_negotiate(run: Run, need: Need, method: str, sellers
             reservations={r.offer.seller_id: r.status for r in neg.book.reservations.values()},
             commitment_hash=neg.commitment_hash[:16],
         )
-        return Item(lid, need, method, f"{need.description} x{need.quantity}", w, baseline, return_days=w.return_days)
-    allowed = found.get("allowlisted") or []
-    if not allowed:
-        raise ValueError(f"no allowlisted merchant for {need.category}")
-    pick = min(allowed, key=lambda c: c.price)
-    offer = Offer(
-        seller_id=pick.merchant,
-        sku=pick.product_id,
-        turn=1,
-        action="quote",
-        unit_price=pick.price,
-        quantity=need.quantity,
-        return_days=pick.return_days or 0,
-        ship_days=2,
-        terms=f"Retail listing terms, {pick.return_days}-day returns."
-        if pick.return_days is not None
-        else "Retail listing terms. Return window not disclosed by the merchant.",
-    )
-    parts = [need.category, pick.product_id]
-    if index is not None:
-        parts.append(str(index))
-    lid = txn_lineage(mlid, *parts)
-    return Item(lid, need, method, pick.title, offer, baseline, return_days=pick.return_days)
+        item = Item(lid, need, method, f"{need.description} x{need.quantity}", w, baseline, return_days=w.return_days)
+        fit = s02_clarify.fit_for_merchant(need, candidates, w.seller_id)
+        status = "unchecked" if fit is None else "confirmed" if all(f.status == "met" for f in fit) else "unconfirmed"
+        sel = s02_clarify.Selection(status, None, fit, reason=f"negotiated with {w.seller_id}; fit read from its own listing")
+    else:
+        sel = s02_clarify.select(run.mandate, need, candidates)
+        if sel.pick is None:
+            if need.requirements is None:
+                raise ValueError(f"no allowlisted merchant for {need.category}")
+            raise NoFit(need, sel)
+        pick = sel.pick
+        offer = Offer(
+            seller_id=pick.merchant,
+            sku=pick.product_id,
+            turn=1,
+            action="quote",
+            unit_price=pick.price,
+            quantity=need.quantity,
+            return_days=pick.return_days or 0,
+            ship_days=2,
+            terms=f"Retail listing terms, {pick.return_days}-day returns."
+            if pick.return_days is not None
+            else "Retail listing terms. Return window not disclosed by the merchant.",
+        )
+        parts = [need.category, pick.product_id]
+        if index is not None:
+            parts.append(str(index))
+        lid = txn_lineage(mlid, *parts)
+        item = Item(lid, need, method, pick.title, offer, baseline, return_days=pick.return_days)
+    item.fit, item.fit_status = sel.fit, sel.status
+    if need.requirements is not None:
+        s02_clarify.record(rt.ledger, item.lineage_id, need, sel)
+        run.emit(
+            "2",
+            "requirements_checked",
+            lineage_id=item.lineage_id,
+            category=need.category,
+            status=sel.status,
+            fit=sel.fit,
+            reason=sel.reason,
+        )
+    return item
 
 
 def step_govern(run: Run, item: Item) -> Decision:
@@ -213,6 +258,7 @@ def step_govern(run: Run, item: Item) -> Decision:
             return_days=item.return_days,
             baseline_unit_price=item.baseline,
             untrusted_text=[o.terms],
+            fit=item.fit,
         ),
         run.rt.spent(run.mandate_lineage),
     )
@@ -507,7 +553,15 @@ async def start_run(settings: Settings, mandate: Mandate | None, needs: list[dic
     for idx, spec in enumerate(needs or DEMO_NEEDS):
         method = spec.get("method", "direct")
         need = Need(**{k: v for k, v in spec.items() if k != "method"})
-        item = await step_discover_and_negotiate(run, need, method, index=idx)
+        try:
+            item = await step_discover_and_negotiate(run, need, method, index=idx)
+        except NoFit as e:
+            sel = e.selection
+            declined = {"description": need.description, "category": need.category, "reason": sel.reason, "considered": sel.considered}
+            run.declined.append(declined)
+            run.rt.ledger.append(run.mandate_lineage, "2", "no_fit", {**declined, "considered": jsonable_encoder(sel.considered)})
+            run.emit("2", "no_fit", category=need.category, query=need.description, reason=sel.reason, considered=sel.considered)
+            continue
         run.items[item.lineage_id] = item
         step_govern(run, item)
         # AUTO_SETTLE:

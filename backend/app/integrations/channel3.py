@@ -67,10 +67,32 @@ REPLAY_CATALOG = [
 ]  # fmt: skip
 
 
+# Pixel-art pictures for the demo listings, served by the frontend from public/products/ (drawn by
+# frontend/scripts/pixel_products.py). Drawings, not product photos: the demo sellers are fictional.
+REPLAY_IMAGES = {
+    "c3-mon-1": "/products/monitor-usbc.svg",
+    "c3-mon-2": "/products/monitor-ips.svg",
+    "c3-mon-3": "/products/monitor-refurb.svg",
+    "c3-cam-1": "/products/webcam-shutter.svg",
+    "c3-cam-2": "/products/webcam-4k.svg",
+    "c3-mic-1": "/products/mic-usb.svg",
+}
+
+
 class ReplayChannel3:
     def search(self, query, category, limit=10):
         return [
-            ProductCandidate(product_id=p, title=t, merchant=m, category=c, price=Decimal(pr), return_days=r, source="replay", attributes=a)
+            ProductCandidate(
+                product_id=p,
+                title=t,
+                merchant=m,
+                category=c,
+                price=Decimal(pr),
+                return_days=r,
+                source="replay",
+                attributes=a,
+                image_url=REPLAY_IMAGES.get(p, ""),
+            )
             for p, t, m, c, pr, r, a in REPLAY_CATALOG
             if c == category
         ][:limit]

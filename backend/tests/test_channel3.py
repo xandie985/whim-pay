@@ -93,3 +93,13 @@ def test_live_candidates_flow_through_discovery():
     assert allowed == {"amazon.com", "ebay.com", "newegg.com"}  # Razer brand and the unknown shop are not allowlisted
     assert set(found["hidden_terms"]) == {"prod_webcam_2", "prod_webcam_3", "prod_webcam_4"}
     assert isinstance(DEMO_MANDATE, Mandate)
+
+
+def test_every_replay_listing_has_a_picture_that_exists():
+    from app.integrations.channel3 import REPLAY_CATALOG, REPLAY_IMAGES, ReplayChannel3
+
+    public = Path(__file__).parents[2] / "frontend" / "public"
+    assert set(REPLAY_IMAGES) == {row[0] for row in REPLAY_CATALOG}
+    for category in ("monitors", "webcams", "microphones"):
+        for c in ReplayChannel3().search("", category):
+            assert c.image_url.startswith("/products/") and (public / c.image_url.lstrip("/")).is_file()

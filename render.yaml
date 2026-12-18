@@ -4,8 +4,9 @@ services:
   - type: web
     name: whim-pay
     runtime: docker
-    # Starter does not spin down when idle (free does, with a ~50 s cold start in front of a judge).
-    plan: starter
+    # Free: sleeps after 15 idle minutes, so the first visit after that waits ~20-60 s while it wakes.
+    # Run sessions live in memory and the ledger in /tmp, so both reset on a restart. Starter never sleeps.
+    plan: free
     healthCheckPath: /api/health
     envVars:
       # true = deterministic replay of PayPal, Channel3 and the LLM: the demo never depends on sandbox uptime.

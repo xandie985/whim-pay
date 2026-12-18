@@ -59,8 +59,8 @@ A replay deployment can still offer one real run. Set `ALLOW_SANDBOX_RUNS=true` 
 | Stage | State |
 |---|---|
 | 1 Delegate, 3 Govern, 4 Settle | Real code. **Live against the PayPal sandbox**: Orders v2, including saved-wallet (vault) capture with no popup, and the PayPal JS SDK approval button for orders that need a person. |
-| 2 Discover | Real code. **Live against Channel3** (`/v1/search`), with a labelled retailer return-policy table because Channel3 does not return return terms. |
-| 2 Ask before buying | Real code. Questions and fit checks run on listing specs. The **replay catalogue carries specs**; live Channel3 listings don't have them mapped yet, so live runs mostly ask nothing and the fit factor flags what it can't confirm. |
+| 2 Discover | Real code. **Live against Channel3** (`/v1/search`). An offer's own stated return window is used when Channel3 has one; otherwise a labelled per-retailer table fills in. |
+| 2 Ask before buying | Real code. Questions and fit checks run on listing specs. The replay catalogue carries specs, and live Channel3 listings are mapped from their `structured_attributes`, offer weight and feature text ([`channel3_specs.py`](backend/app/integrations/channel3_specs.py)). Text only ever adds a stated fact; silence stays unknown. The mapping is built to Channel3's documented schema and **not yet checked against real responses**. |
 | 2 Negotiate | Real protocol, **simulated sellers**: deterministic concession policies, not merchants or LLMs. |
 | 5 Verify, 6 Reconcile, 7 Payout, 10 Learn | Real code, **scripted inputs** in replay. Delivery proof can be recorded live. The Payouts v1 call has been run against the sandbox. Mission Control has a **Run post-purchase checks** button on each settled purchase: verify delivery, reconcile the invoice, a spoofed resubmission flagged, a payout the gates refuse, then the payout released. The carrier report and vendor invoices in that sequence are scripted, and in live mode the sandbox payout is not fired from the button. |
 | 7 Webhooks | Real endpoint and raw-body verification, unit-tested. Not yet checked against a real PayPal sandbox event. |

@@ -201,7 +201,7 @@ def clarify(body: ClarifyRequest):
                 "category": need.category,
                 "listings": len(cands),
                 "described": sum(1 for c in cands if c.attributes),
-                "questions": s02_clarify.questions_for(need, cands),
+                "questions": s02_clarify.questions_for(need, cands, max_questions=8),
             }
         )
     return {"needs": out}

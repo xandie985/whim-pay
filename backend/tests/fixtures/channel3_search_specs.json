@@ -1,0 +1,51 @@
+{
+  "_note": "Built to Channel3's documented Product schema (channel3.ai/docs/api-reference, Product, ProductOffer). Not a recorded response: the docs show no success example.",
+  "next_page_token": null,
+  "products": [
+    {
+      "id": "prod_mon_spec",
+      "title": "Northwind 27\" 4K USB-C Monitor",
+      "description": "A 27 inch 4K monitor.",
+      "brands": [{"id": "b1", "name": "Northwind"}],
+      "images": [{"url": "https://img.example/mon.jpg", "is_main_image": true}],
+      "category": {"slug": "monitors", "title": "Monitors", "has_children": false, "path": []},
+      "key_features": ["USB-C with 90W Power Delivery", "Height-adjustable stand"],
+      "structured_attributes": {"Screen Size": ["27 in"], "Refresh Rate": ["60 Hz"], "Panel Type": ["IPS"], "Color": ["Black", "White"], "VESA Mount": ["Yes"]},
+      "offers": [
+        {
+          "url": "https://www.bestbuy.com/site/mon",
+          "domain": "bestbuy.com",
+          "price": {"price": 349.99, "compare_at_price": null, "currency": "USD"},
+          "availability": "InStock",
+          "condition": "new",
+          "dimensions": {"weight": {"number": 13.2, "unit": "lb"}},
+          "return_policy": {"accepted": true, "window_days": 30, "window_unlimited": false}
+        }
+      ]
+    },
+    {
+      "id": "prod_cam_text",
+      "title": "4K Webcam with Privacy Cover, 1080p at 60 fps",
+      "brands": [{"id": "b2", "name": "Contoso"}],
+      "key_features": ["Auto-focus", "Works with macOS and Windows"],
+      "structured_attributes": {},
+      "offers": [
+        {
+          "url": "https://www.amazon.com/dp/x",
+          "domain": "www.amazon.com",
+          "price": {"price": 89.0, "currency": "USD"},
+          "availability": "InStock",
+          "return_policy": {"accepted": false}
+        }
+      ]
+    },
+    {
+      "id": "prod_cam_plain",
+      "title": "Basic Webcam",
+      "brands": [{"id": "b3", "name": "Fabrikam"}],
+      "key_features": null,
+      "structured_attributes": {"Field of View": ["78 deg", "90 deg"], "Mixed": ["1.2 kg", "3 lb"]},
+      "offers": [{"url": "https://www.newegg.com/x", "domain": "newegg.com", "price": {"price": 39.0, "currency": "USD"}, "availability": "InStock", "condition": "used"}]
+    }
+  ]
+}

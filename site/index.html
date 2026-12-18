@@ -320,8 +320,8 @@ footer .brand{color:var(--ink)}
         <thead><tr><th>Stage</th><th>State</th><th>Detail</th></tr></thead>
         <tbody>
           <tr><td data-l="Stage">Delegate, Govern, Settle</td><td data-l="State">Live sandbox</td><td data-l="Detail">PayPal Orders v2, saved-wallet capture with no popup, and the PayPal button when a person has to approve.</td></tr>
-          <tr><td data-l="Stage">Discover</td><td data-l="State">Live</td><td data-l="Detail">Channel3 product search. Return policies come from a labelled table, since Channel3 doesn't return them.</td></tr>
-          <tr><td data-l="Stage">Ask before buying</td><td data-l="State">Demo catalogue</td><td data-l="Detail">Questions come from product specs. The demo listings carry them. Live Channel3 specs aren't mapped yet, so live runs mostly skip the questions.</td></tr>
+          <tr><td data-l="Stage">Discover</td><td data-l="State">Live</td><td data-l="Detail">Channel3 product search. An offer's stated return window is used when there is one; otherwise a labelled table fills in.</td></tr>
+          <tr><td data-l="Stage">Ask before buying</td><td data-l="State">Demo + live, unchecked</td><td data-l="Detail">Questions come from product specs. The demo listings carry them, and live Channel3 specs are now mapped too. That mapping follows Channel3's published format and hasn't been checked against real responses yet.</td></tr>
           <tr><td data-l="Stage">Negotiate</td><td data-l="State">Simulated sellers</td><td data-l="Detail">The protocol and its checks are real. The sellers are fixed bargaining rules.</td></tr>
           <tr><td data-l="Stage">Defend</td><td data-l="State">Live sandbox</td><td data-l="Detail">Reads real disputes and answers through PayPal. One case went from open to closed live.</td></tr>
           <tr><td data-l="Stage">Verify, Reconcile, Pay out</td><td data-l="State">Scripted inputs</td><td data-l="Detail">The code is real. Carrier reports and invoices are scripted. Payouts v1 has run against the sandbox.</td></tr>
@@ -344,7 +344,7 @@ footer .brand{color:var(--ink)}
     <h2>Where it goes next</h2>
     <p class="lead">Visa's shopping-agent benchmark found agents bought something that didn't fit the shopper's needs in about 23% of runs. Every one of those buys would have passed a spend cap and an allowlist. Our fitness test showed the same hole. Asking before buying closes it in our tests; next we're checking it against live listings, where specs are messier. The <a href="https://github.com/xandie985/whim-pay/tree/main/docs/research">research notes</a> cover protocols, liability and the literature behind it.</p>
     <div class="next">
-      <div><h3>Specs from live listings</h3><p>Read product specs from live Channel3 results, so the questions work beyond the demo catalogue.</p></div>
+      <div><h3>Specs from live listings</h3><p>Check the new spec mapping against real Channel3 results and count how many listings actually carry specs.</p></div>
       <div><h3>A model that can only escalate</h3><p>A classifier for injected seller text. If it's unsure, a person looks. It can never approve.</p></div>
       <div><h3>Fit as dispute evidence</h3><p>Use the sealed record of what you asked for and approved when a charge is contested.</p></div>
       <div><h3>More live checks</h3><p>Real PayPal webhook events, and the evidence upload against a live dispute.</p></div>

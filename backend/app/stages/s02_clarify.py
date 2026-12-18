@@ -62,6 +62,18 @@ LABELS: dict[str, str] = {
     "mute_button": "Mute button",
 }
 LOWER_IS_BETTER = {"weight_kg"}  # a number the buyer wants at most, not at least
+# Unit suffixes the live spec mapping (integrations/channel3_specs.py) appends, shown in brackets in the question.
+_UNIT_LABEL = {"in": "in", "w": "W", "hz": "Hz", "gb": "GB", "tb": "TB", "mb": "MB", "mp": "MP", "fps": "fps", "h": "hours",
+               "mm": "mm", "cm": "cm", "m": "m", "ft": "ft", "kg": "kg", "g": "g", "lb": "lb", "oz": "oz", "pct": "%"}  # fmt: skip
+
+
+def label(attr: str) -> str:
+    if attr in LABELS:
+        return LABELS[attr]
+    head, _, unit = attr.rpartition("_")
+    if head and unit in _UNIT_LABEL:
+        return f"{head.replace('_', ' ').capitalize()} ({_UNIT_LABEL[unit]})"
+    return attr.replace("_", " ").capitalize()
 
 
 def _num(v: Any) -> Decimal | None:
@@ -95,6 +107,9 @@ def satisfied(r: Requirement, attrs: dict[str, Any]) -> bool | None:
     if r.attr not in attrs or attrs[r.attr] is None:
         return None
     v = attrs[r.attr]
+    if isinstance(v, list):  # the listing offers several (sizes, colours, ports): one matching option is enough
+        found = [satisfied(r, {r.attr: x}) for x in v if x is not None]
+        return None if not found else any(found)
     if r.op == "eq":
         return _same(v, r.value)
     if r.op == "in":
@@ -115,17 +130,19 @@ def check_fit(requirements: list[Requirement], attrs: dict[str, Any]) -> list[Fi
     return out
 
 
-def questions_for(need: Need, candidates: list[ProductCandidate]) -> list[dict]:
-    """One question per attribute the listings describe that the need doesn't already settle, with the values seen."""
+def questions_for(need: Need, candidates: list[ProductCandidate], max_questions: int | None = None) -> list[dict]:
+    """One question per attribute the listings describe that the need doesn't already settle, with the values seen.
+    With `max_questions`, keep the ones the most listings describe (live listings can carry dozens of specs)."""
     settled = {r.attr for r in need.requirements or []}
     seen: dict[str, list[Any]] = {}
     for c in candidates:
-        for k, v in c.attributes.items():
-            if v is None:
-                continue
-            vals = seen.setdefault(k, [])
-            if not any(_same(v, x) and type(v) is type(x) for x in vals):
-                vals.append(v)
+        for k, raw in c.attributes.items():
+            for v in raw if isinstance(raw, list) else [raw]:
+                if v is None:
+                    continue
+                vals = seen.setdefault(k, [])
+                if not any(_same(v, x) and type(v) is type(x) for x in vals):
+                    vals.append(v)
     questions = []
     for attr in sorted(seen):
         if attr in settled:
@@ -139,7 +156,7 @@ def questions_for(need: Need, candidates: list[ProductCandidate]) -> list[dict]:
         questions.append(
             {
                 "attr": attr,
-                "label": LABELS.get(attr, attr.replace("_", " ").capitalize()),
+                "label": label(attr),
                 "kind": kind,
                 "op": "eq" if kind != "number" else "le" if attr in LOWER_IS_BETTER else "ge",
                 "options": [str(v) if kind == "number" and isinstance(v, Decimal) else v for v in values],
@@ -147,6 +164,8 @@ def questions_for(need: Need, candidates: list[ProductCandidate]) -> list[dict]:
                 "described_by": sum(1 for c in candidates if attr in c.attributes),
             }
         )
+    if max_questions is not None:
+        questions = sorted(questions, key=lambda q: -q["described_by"])[:max_questions]  # stable: ties stay alphabetical
     return questions
 
 
